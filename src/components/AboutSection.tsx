@@ -1,6 +1,6 @@
 import aboutImg from "@/assets/about-photo.jpg";
 
-const RESUME_URL = "https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link";
+import { RESUME_URL } from "@/lib/events";
 
 const journey = [
   {
@@ -43,7 +43,7 @@ const AboutSection = () => (
     <h2 className="pixel-title mb-10">About</h2>
 
     {/* Notebook page */}
-    <div className="relative paper-card p-6 md:p-10 md:pl-14">
+    <div className="relative paper-card spiral-top p-6 pt-10 md:p-10 md:pt-12 md:pl-14">
       {/* File-tab bookmarks sticking out of the left edge */}
       <div className="hidden md:flex flex-col gap-2 absolute -left-[74px] top-10">
         {bookmarks.map((b) => (

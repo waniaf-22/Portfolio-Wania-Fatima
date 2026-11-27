@@ -5,13 +5,13 @@ const skillGroups = [
     label: "AI & Machine Learning",
     key: "ai",
     color: "var(--mint)",
-    skills: ["LLMs", "Machine Learning", "Prompt Engineering", "Neural Networks", "PyTorch", "AI Research", "Collaborative Filtering"],
+    skills: ["LLMs", "AI Agents", "RAG", "MCP", "Prompt Engineering", "Machine Learning", "Neural Networks", "PyTorch", "Embeddings", "Collaborative Filtering"],
   },
   {
     label: "Engineering",
     key: "eng",
     color: "var(--lilac)",
-    skills: ["Python", "React / Next.js", "Node.js", "REST APIs", "C++", "JavaScript", "GitHub", "Assembly"],
+    skills: ["Python", "C++", "JavaScript / TypeScript", "SQL", "React / Next.js", "Node.js", "REST APIs", "Data Structures & Algorithms", "OOP", "POSIX Threads", "Linux", "Assembly"],
   },
 ];
 

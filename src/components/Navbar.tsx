@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { emit, RESUME_URL } from "@/lib/events";
+import { posts } from "@/content/devlog";
 
 const navItems = [
   { label: "Home", href: "#hero", icon: "fa-solid fa-star" },
@@ -56,6 +58,13 @@ const Navbar = () => {
               </a>
             </li>
           ))}
+          {posts.length > 0 && (
+            <li>
+              <Link to="/log" className="nav-tab no-underline">
+                <i className="fa-solid fa-pen-nib text-[0.6rem]" /> Log
+              </Link>
+            </li>
+          )}
         </ul>
 
         {/* Right: palette + lamp + resume + contact */}

@@ -1,19 +1,29 @@
-import profileImg from "@/assets/wania-profile.jpg";
 import HeroTerminal from "@/components/HeroTerminal";
 import Drag from "@/components/Drag";
+import IDBadge, { ProfileCrop } from "@/components/IDBadge";
+import LiveCursors from "@/components/LiveCursors";
 
 /** Clean hero: name, one-line pitch, the interactive terminal, two actions. */
 const HeroSection = () => (
   <section id="hero" className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-24 pb-16">
-    {/* One polaroid, off to the side (wide screens only) */}
-    <Drag as="figure" rotate={-6} delay={1} className="polaroid hidden xl:block absolute left-[7%] top-[30%] w-[160px] h-[195px] z-20">
-      <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[-4deg]" />
-      <img src={profileImg} alt="Wania Fatima" draggable={false} />
-      <figcaption>that's me :)</figcaption>
-    </Drag>
+    {/* Hanging student ID badge (wide screens) */}
+    <div className="hidden xl:block absolute left-[13%] top-[84px] z-20 fade-in d3">
+      <IDBadge />
+    </div>
+
+    {/* Figma-style collaborator cursors (desktop only) */}
+    <LiveCursors />
 
     <div className="relative z-10 flex flex-col items-center text-center w-full max-w-[860px] px-6">
-      <p className="font-hand text-[1.3rem] text-[var(--ink-2)] fade-in d1 mb-4">hello, my name is</p>
+      {/* Small taped photo for screens where the hanging badge is hidden */}
+      <Drag as="div" rotate={-4} delay={0.3} className="xl:hidden relative mb-5 bg-white p-1.5 pb-5 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.45)]">
+        <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[3deg] !w-14 !h-4" />
+        <span className="block relative w-[92px] h-[92px] overflow-hidden">
+          <ProfileCrop />
+        </span>
+        <span className="absolute bottom-0.5 left-0 right-0 text-center font-hand text-[0.8rem] text-[#3d3d3d]">hi! 👋</span>
+      </Drag>
+      <p className="font-hand text-[1.3rem] text-[var(--ink-2)] fade-in d1 mb-8 md:mb-4">hello, my name is</p>
 
       {/* Name inside a design-tool selection box */}
       <div className="relative fade-in d2 mb-14">

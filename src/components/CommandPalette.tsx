@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Command } from "cmdk";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { emit, on, RESUME_URL, GITHUB_USER, LINKEDIN_URL, EMAIL } from "@/lib/events";
 
 type Item = { label: string; icon: string; hint?: string; keywords?: string[]; run: () => void };
@@ -75,6 +76,8 @@ const CommandPalette = () => {
       overlayClassName="fixed inset-0 z-[2800] bg-[rgba(20,18,14,0.45)] backdrop-blur-[2px]"
       contentClassName="fixed z-[2900] left-1/2 top-[14vh] -translate-x-1/2 w-[92vw] max-w-[520px] outline-none"
     >
+      <DialogPrimitive.Title className="sr-only">Command menu</DialogPrimitive.Title>
+      <DialogPrimitive.Description className="sr-only">Jump to a section, open a link, or start something fun.</DialogPrimitive.Description>
       <div className="paper-card overflow-hidden" style={{ boxShadow: "6px 6px 0 var(--ink)" }}>
         <div className="flex items-center gap-3 px-4 border-b-[1.5px] border-[var(--ink)] bg-[var(--yellow)]">
           <i className="fa-solid fa-magnifying-glass text-[0.85rem]" />

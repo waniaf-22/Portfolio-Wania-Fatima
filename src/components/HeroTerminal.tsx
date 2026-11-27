@@ -81,7 +81,7 @@ const HeroTerminal = () => {
           </div>
         );
       case "whoami":
-        return "wania fatima — cs student @ FAST NUCES, ai builder, full-stack developer.";
+        return "wania fatima — cs student @ FAST NUCES, ai builder, full-stack developer. karachi, pakistan (open to remote).";
       case "about":
         jump("about");
         return "→ scrolling to about…";
@@ -112,7 +112,7 @@ const HeroTerminal = () => {
       case "school":
       case "education":
         jump("education");
-        return "BS Computer Science @ FAST NUCES · CGPA 3.31";
+        return "BS Computer Science @ FAST NUCES · GPA 3.29 · class of 2027";
       case "contact":
         jump("contact");
         return <>→ to the contact note! or email <C>{EMAIL}</C></>;

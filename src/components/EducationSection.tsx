@@ -1,5 +1,6 @@
 const courses = [
   "Artificial Intelligence",
+  "Machine Learning",
   "Recommender Systems",
   "Compiler Construction",
   "Design & Analysis of Algorithms",
@@ -8,6 +9,8 @@ const courses = [
   "Operating Systems",
   "Computer Networks",
   "Software Engineering",
+  "Web Development",
+  "Assembly Language",
   "Object Oriented Programming",
 ];
 
@@ -24,7 +27,7 @@ const EducationSection = () => (
           <i className="fa-solid fa-graduation-cap" />
         </div>
         <div className="p-6">
-          <span className="sticker bg-[var(--yellow)] rotate-[-2deg] mb-4">Aug 2023 – Jun 2027 (expected)</span>
+          <span className="sticker bg-[var(--yellow)] rotate-[-2deg] mb-4">Aug 2023 – May 2027 (expected)</span>
           <h3 className="font-pixel uppercase text-[2.6rem] leading-[0.9] mb-2">
             BS Computer Science
           </h3>
@@ -45,7 +48,7 @@ const EducationSection = () => (
               style={{ border: "3px solid var(--red)", color: "var(--red)", boxShadow: "inset 0 0 0 4px var(--paper-2), inset 0 0 0 5.5px var(--red)" }}
             >
               <div className="text-center leading-none">
-                <div className="font-pixel text-[2.6rem]">3.31</div>
+                <div className="font-pixel text-[2.6rem]">3.29</div>
                 <div className="mono-label text-[0.52rem] mt-1">current cgpa</div>
               </div>
             </div>

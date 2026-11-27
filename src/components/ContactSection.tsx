@@ -194,7 +194,7 @@ const ContactSection = () => {
         {/* Links */}
         <div className="mt-10 flex flex-col items-center gap-4">
           <p className="font-hand text-[1.2rem] text-[var(--ink-2)]">
-            ⤷ or find me here — open to new work and good problems
+            ⤷ or find me here — based in Karachi, Pakistan · open to remote
           </p>
           <div className="flex gap-5">
             {socialLinks.map((l) => (

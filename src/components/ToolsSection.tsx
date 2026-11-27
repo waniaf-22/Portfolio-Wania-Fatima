@@ -1,10 +1,10 @@
 const techGroups = [
-  { label: "Languages", icon: "fa-solid fa-code", bg: "var(--yellow)", tape: "", tools: ["C", "C++", "Python", "TypeScript", "JavaScript"] },
-  { label: "Frontend", icon: "fa-solid fa-window-maximize", bg: "var(--sky)", tape: "pink", tools: ["React", "TanStack Start", "Tailwind CSS", "Shadcn UI"] },
-  { label: "Backend", icon: "fa-solid fa-server", bg: "var(--mint)", tape: "lilac", tools: ["Flask", "Node.js", "JWT", "REST APIs"] },
-  { label: "Database", icon: "fa-solid fa-database", bg: "var(--peach)", tape: "blue", tools: ["PostgreSQL", "Prisma", "Supabase"] },
-  { label: "AI & ML", icon: "fa-solid fa-brain", bg: "var(--pink)", tape: "mint", tools: ["OpenAI API", "PyTorch", "Scikit-learn"] },
-  { label: "Other", icon: "fa-solid fa-toolbox", bg: "var(--lilac)", tape: "", tools: ["Raylib", "Git", "GitHub"] },
+  { label: "Languages", icon: "fa-solid fa-code", bg: "var(--yellow)", tape: "", tools: ["C", "C++", "Python", "TypeScript", "JavaScript", "SQL", "HTML", "CSS", "Bash"] },
+  { label: "Frontend", icon: "fa-solid fa-window-maximize", bg: "var(--sky)", tape: "pink", tools: ["React", "Next.js", "TanStack Start", "Tailwind CSS", "Shadcn UI"] },
+  { label: "Backend", icon: "fa-solid fa-server", bg: "var(--mint)", tape: "lilac", tools: ["Node.js", "Flask", "PHP", "JWT", "REST APIs"] },
+  { label: "Database", icon: "fa-solid fa-database", bg: "var(--peach)", tape: "blue", tools: ["PostgreSQL", "MySQL", "Prisma", "Supabase", "Oracle SQL Developer"] },
+  { label: "AI & ML", icon: "fa-solid fa-brain", bg: "var(--pink)", tape: "mint", tools: ["OpenAI API", "PyTorch", "Scikit-learn", "LangChain", "LangGraph"] },
+  { label: "Other", icon: "fa-solid fa-toolbox", bg: "var(--lilac)", tape: "", tools: ["Git", "GitHub", "Linux", "VS Code", "Raylib"] },
   { label: "AI Assistants", icon: "fa-solid fa-wand-magic-sparkles", bg: "var(--yellow)", tape: "striped", tools: ["ChatGPT", "Gemini", "Claude"] },
 ];
 

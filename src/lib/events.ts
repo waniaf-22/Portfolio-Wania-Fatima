@@ -18,7 +18,8 @@ export const isTypingTarget = (t: EventTarget | null) => {
   return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable;
 };
 
-export const RESUME_URL = "https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link";
+/** Resume PDF hosted with the site (public/resume/). Replace that file to update it. */
+export const RESUME_URL = "/resume/Wania-Fatima-Resume.pdf";
 export const GITHUB_USER = "waniaf-22";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/wania-fatima1";
 export const EMAIL = "waniaf59@gmail.com";

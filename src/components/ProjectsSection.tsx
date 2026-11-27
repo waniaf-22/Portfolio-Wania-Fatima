@@ -1,5 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import GithubStats from "@/components/GithubStats";
+import { supabaseEnabled, fetchRatings, addRating, type RatingSummary } from "@/lib/supabase";
 
 interface Project {
   name: string;
@@ -10,6 +13,17 @@ interface Project {
   vizType: "neural" | "bus" | "ml" | "compiler" | "tetris" | "emergency" | "crm" | "uav";
   githubUrl?: string;
   liveDemoUrl?: string;
+  /*
+   * Optional case-file extras. Anything left out simply doesn't show.
+   *   screenshots: put images in src/assets/projects/ and import them at the top, e.g.
+   *     import crm1 from "@/assets/projects/crm-dashboard.png";
+   *     screenshots: [{ src: crm1, caption: "ticket dashboard" }],
+   *   challenge: the hardest problem you hit (1-2 sentences)
+   *   learned:   what you took away from it (1-2 sentences)
+   */
+  screenshots?: { src: string; caption?: string }[];
+  challenge?: string;
+  learned?: string;
 }
 
 const projects: Project[] = [
@@ -23,8 +37,9 @@ const projects: Project[] = [
   },
   {
     name: "Waasta AI",
-    desc: "An LLM-powered emergency medical routing system that dynamically connects patients to available hospitals in real time. Uses prompt engineering, live hospital APIs, and intelligent triage logic to cut emergency response time.",
-    tags: ["LLMs", "Prompt Engineering", "Hospital APIs", "Emergency Routing", "Python"],
+    desc: "A civilian emergency SOS app that connects patients to available hospitals in real time. Uses LLM-driven intent classification, live hospital API routing, and a modular service architecture built to extend to police and fire services.",
+    tags: ["LLMs", "Prompt Engineering", "Python", "REST API", "JSON"],
+    badge: "🏆 3rd place · AI-Mustaqbil hackathon, NASTP Karachi",
     topColor: "linear-gradient(135deg, #06b6d4, #3b82f6)",
     vizType: "emergency",
     githubUrl: "https://github.com/waniaf-22/Waasta-AI",
@@ -32,8 +47,8 @@ const projects: Project[] = [
   },
   {
     name: "SwiftBus",
-    desc: "A full-featured bus booking platform with real-time seat availability, database-backed reservations, and a clean REST API layer. Engineered for reliability and scale from the ground up.",
-    tags: ["Booking System", "REST APIs", "Database Design", "Full Stack"],
+    desc: "A full-stack bus reservation platform with a normalised 3NF relational schema, server-side session management, optimistic seat-locking to prevent concurrent double-bookings, and server-generated PDF e-tickets via REST endpoints.",
+    tags: ["Node.js", "PHP", "MySQL", "REST APIs", "JavaScript"],
     topColor: "linear-gradient(135deg, #8b5cf6, #ec4899)",
     vizType: "bus",
     githubUrl: "https://github.com/waniaf-22/SwiftBus-SE-Project",
@@ -56,7 +71,7 @@ const projects: Project[] = [
   },
   {
     name: "Movie Recommendation System",
-    desc: "A collaborative filtering recommendation engine built with PyTorch. Learns latent user-item embeddings to surface personalized suggestions with measurable accuracy gains over baseline heuristics.",
+    desc: "A matrix-factorisation recommender in PyTorch that learns user and item embeddings from sparse interaction data, trained with the Adam optimiser and L2 regularisation. Achieved RMSE below 1.0 on the held-out test split.",
     tags: ["PyTorch", "Collaborative Filtering", "Machine Learning", "Embeddings"],
     topColor: "linear-gradient(90deg, #ec4899, #f97316)",
     vizType: "ml",
@@ -71,6 +86,22 @@ const projects: Project[] = [
     githubUrl: "https://github.com/waniaf-22/Smart-UAV-Monitoring-Dashboard",
   },
 ];
+
+
+// ─── Only draw visualizations that are actually visible (saves CPU/battery) ───
+const onScreen = new WeakMap<Element, boolean>();
+let visibilityObserver: IntersectionObserver | null = null;
+const isOnScreen = (el: Element) => {
+  if (!onScreen.has(el)) {
+    visibilityObserver ??= new IntersectionObserver(
+      (entries) => entries.forEach((e) => onScreen.set(e.target, e.isIntersecting)),
+      { rootMargin: "120px" },
+    );
+    onScreen.set(el, true);
+    visibilityObserver.observe(el);
+  }
+  return !!onScreen.get(el) && !document.hidden;
+};
 
 // ─── Mini canvas visualizations ───
 function useNeuralViz(ref: React.RefObject<HTMLDivElement | null>) {
@@ -92,6 +123,7 @@ function useNeuralViz(ref: React.RefObject<HTMLDivElement | null>) {
 
     let animId: number;
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       ctx.clearRect(0, 0, canvas.width, 80);
       pts.forEach((p) => {
         p.x += p.vx; p.y += p.vy;
@@ -144,6 +176,7 @@ function useEmergencyViz(ref: React.RefObject<HTMLDivElement | null>) {
     ];
 
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       t++;
       ctx.clearRect(0, 0, canvas.width, 80);
       ctx.fillStyle = "rgba(10, 10, 20, 0.15)";
@@ -247,6 +280,7 @@ function useBusViz(ref: React.RefObject<HTMLDivElement | null>) {
     let bx = -30;
     let animId: number;
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       ctx.clearRect(0, 0, canvas.width, 80);
       bx += 0.8;
       if (bx > canvas.width + 40) bx = -40;
@@ -285,6 +319,7 @@ function useMLViz(ref: React.RefObject<HTMLDivElement | null>) {
     let t = 0;
     let animId: number;
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       ctx.clearRect(0, 0, canvas.width, 80);
       const pts: { x: number; y: number }[] = [];
       for (let i = 0; i <= 50; i++) {
@@ -343,6 +378,7 @@ function useCompilerViz(ref: React.RefObject<HTMLDivElement | null>) {
     let animId: number;
 
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       t++;
       if (t % 5 === 0) {
         ctx.fillStyle = "rgba(10, 10, 20, 0.15)";
@@ -392,6 +428,7 @@ function useTetrisViz(ref: React.RefObject<HTMLDivElement | null>) {
     grid[2] = [0, 1, 0, 2, 0, 0, 3, 0, 4, 0];
 
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       frame++;
       if (frame % 15 === 0) {
         blockY++;
@@ -465,6 +502,7 @@ function useCRMViz(ref: React.RefObject<HTMLDivElement | null>) {
     ];
 
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       t++;
       ctx.clearRect(0, 0, canvas.width, 80);
       const barW = 24, gap = 14;
@@ -534,6 +572,7 @@ function useUAVViz(ref: React.RefObject<HTMLDivElement | null>) {
     ];
 
     const animate = () => {
+      if (!isOnScreen(container)) { animId = requestAnimationFrame(animate); return; } // paused while off-screen
       ctx.clearRect(0, 0, canvas.width, 80);
 
       [0.33, 0.66, 1].forEach((s, i) => {
@@ -633,7 +672,7 @@ const themes: Theme[] = [
 
 const tapeFor = ["", "pink", "blue", "mint", "lilac", "striped"];
 
-const ProjectCard = ({ project, index, featured = false }: { project: Project; index: number; featured?: boolean }) => {
+const ProjectCard = ({ project, index, featured = false, onOpen, rating }: { project: Project; index: number; featured?: boolean; onOpen: () => void; rating?: RatingSummary }) => {
   const vizRef = useRef<HTMLDivElement>(null);
 
   if (project.vizType === "neural") useNeuralViz(vizRef);
@@ -663,6 +702,15 @@ const ProjectCard = ({ project, index, featured = false }: { project: Project; i
         {featured && <span className="ml-1 opacity-80">· latest</span>}
       </div>
 
+      {rating && rating.votes > 0 && (
+        <span
+          className="absolute -top-[27px] right-2 mono-label bg-white text-[var(--ink)] border-[1.5px] border-[var(--ink)] rounded-[3px] px-2 py-0.5"
+          title={`${rating.votes} vote${rating.votes === 1 ? "" : "s"}`}
+        >
+          ★ {rating.average.toFixed(1)} <span className="opacity-60">({rating.votes})</span>
+        </span>
+      )}
+
       <div className={`p-5 md:p-6 flex-1 flex ${featured ? "flex-col md:flex-row gap-6" : "flex-col"}`}>
         {/* "Screen" with the live mini-visualization, taped onto the card */}
         <div className={`relative ${featured ? "md:w-[46%] shrink-0" : ""}`}>
@@ -674,6 +722,9 @@ const ProjectCard = ({ project, index, featured = false }: { project: Project; i
 
         <div className={`flex flex-col ${featured ? "flex-1 justify-center" : "mt-5 flex-1"}`}>
           <span className="mono-label mb-2" style={{ color: t.sub }}>● {project.tags[0]}</span>
+          {project.badge && (
+            <span className="sticker self-start bg-[var(--yellow)] !text-[var(--ink)] !text-[0.6rem] mb-3 rotate-[-2deg] border border-[var(--ink)]">{project.badge}</span>
+          )}
           <h3 className={`font-pixel uppercase leading-[0.9] mb-3 ${featured ? "text-[2.8rem] md:text-[3.4rem]" : "text-[2.3rem]"}`}>
             {project.name}
           </h3>
@@ -691,7 +742,14 @@ const ProjectCard = ({ project, index, featured = false }: { project: Project; i
             ))}
           </div>
 
-          <div className="mt-auto flex flex-wrap gap-5 pt-1">
+          <div className="mt-auto flex flex-wrap items-center gap-5 pt-1">
+            <button
+              onClick={onOpen}
+              className="mono-label px-2.5 py-1.5 rounded-[3px] border-[1.5px] transition-transform hover:-translate-y-0.5 flex items-center gap-1.5"
+              style={{ color: t.bg, background: t.fg, borderColor: t.fg }}
+            >
+              <i className="fa-solid fa-folder-open text-[0.7rem]" /> Open case file
+            </button>
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
@@ -721,7 +779,280 @@ const ProjectCard = ({ project, index, featured = false }: { project: Project; i
   );
 };
 
+// ─── Live mini-visualization, reusable outside the cards ───
+// Remount per project (key={name}) so the conditional hook below is stable for each mount.
+const VizScreen = ({ vizType }: { vizType: Project["vizType"] }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  if (vizType === "neural") useNeuralViz(ref);
+  if (vizType === "bus") useBusViz(ref);
+  if (vizType === "ml") useMLViz(ref);
+  if (vizType === "compiler") useCompilerViz(ref);
+  if (vizType === "tetris") useTetrisViz(ref);
+  if (vizType === "emergency") useEmergencyViz(ref);
+  if (vizType === "crm") useCRMViz(ref);
+  if (vizType === "uav") useUAVViz(ref);
+  return (
+    <div className="screen h-28 flex items-center justify-center">
+      <div ref={ref} className="w-full flex items-center justify-center" />
+    </div>
+  );
+};
+
+// ─── Star rating (only when Supabase is configured) ───
+type Ratings = Record<string, RatingSummary>;
+
+const RateStars = ({ project, summary, onRated }: { project: string; summary?: RatingSummary; onRated: (stars: number) => void }) => {
+  const key = `wf-rated-${project}`;
+  const [mine, setMine] = useState<number>(() => Number(localStorage.getItem(key) || 0));
+  const [hover, setHover] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+
+  useEffect(() => { setMine(Number(localStorage.getItem(key) || 0)); setHover(0); setErr(false); }, [key]);
+
+  if (!supabaseEnabled) return null;
+
+  const rate = async (stars: number) => {
+    if (mine || busy) return;
+    setBusy(true);
+    try {
+      await addRating(project, stars);
+      localStorage.setItem(key, String(stars));
+      setMine(stars);
+      onRated(stars);
+    } catch {
+      setErr(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shown = hover || mine;
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-6 py-3 border-y border-dashed border-[rgba(0,0,0,0.2)]">
+      <span className="font-hand text-[1.25rem]">{mine ? "thanks for rating!" : "rate this project"}</span>
+      <div className="flex gap-1" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label={`Rate ${project}`}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={mine === n}
+            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            disabled={!!mine || busy}
+            onMouseEnter={() => !mine && setHover(n)}
+            onClick={() => rate(n)}
+            className="text-[1.5rem] leading-none transition-transform enabled:hover:scale-125 disabled:cursor-default"
+            style={{ color: n <= shown ? "var(--yellow)" : "rgba(0,0,0,0.18)", WebkitTextStroke: "1px var(--ink)" }}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+      {summary && summary.votes > 0 && (
+        <span className="font-mono text-[0.68rem] text-[var(--ink-3)]">
+          avg {summary.average.toFixed(1)} · {summary.votes} vote{summary.votes === 1 ? "" : "s"}
+        </span>
+      )}
+      {err && <span className="text-[0.75rem] text-[#b42318]">couldn't save — try again later</span>}
+    </div>
+  );
+};
+
+// ─── Clipboard "case file" viewer: one project per sheet, flip through like real paper ───
+const Clip = () => (
+  <svg viewBox="0 0 120 56" className="absolute left-1/2 -translate-x-1/2 -top-7 w-[150px] h-[70px] z-20 drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)]" aria-hidden>
+    <path d="M30 6 Q60 -4 90 6" fill="none" stroke="#9aa0aa" strokeWidth="5" strokeLinecap="round" />
+    <path d="M38 8 L 38 26 M 82 8 L 82 26" stroke="#9aa0aa" strokeWidth="4" strokeLinecap="round" />
+    <path d="M12 24 L108 24 L100 52 L20 52 Z" fill="#1b1b1f" stroke="#000" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M22 30 L98 30" stroke="#3a3a42" strokeWidth="2" />
+  </svg>
+);
+
+const ClipboardViewer = ({ start, onClose, ratings, onRated }: { start: number; onClose: () => void; ratings: Ratings; onRated: (project: string, stars: number) => void }) => {
+  const [[idx, dir], setPage] = useState<[number, number]>([start, 0]);
+  const p = projects[idx];
+  const total = projects.length;
+
+  const go = useCallback((d: number) => setPage(([i]) => [(i + d + total) % total, d]), [total]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    // always unlock on close (don't restore a stale value captured while the preloader was locking scroll)
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [go, onClose]);
+
+  return (
+    <div className="fixed inset-0 z-[2700] grid grid-cols-[minmax(0,1fr)] place-items-center p-4 bg-[rgba(20,18,14,0.55)] backdrop-blur-[2px]" onClick={onClose}>
+      <motion.div
+        initial={{ y: 60, rotate: -4, opacity: 0 }}
+        animate={{ y: 0, rotate: -1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 220, damping: 22 }}
+        className="relative w-full max-w-[560px]"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Case file: ${p.name}`}
+      >
+        {/* Board */}
+        <div
+          className="relative rounded-[14px] border-[1.5px] border-[var(--ink)] px-4 pt-10 pb-4 md:px-6"
+          style={{ background: "linear-gradient(160deg, #c9a173, #b78b5c)", boxShadow: "6px 6px 0 var(--ink), inset 0 0 0 6px rgba(255,255,255,0.08)" }}
+        >
+          <Clip />
+
+          {/* Paper stack: two sheets peeking underneath */}
+          <div className="absolute inset-x-6 md:inset-x-8 top-9 bottom-5 bg-[#ece8dd] rounded-[3px] rotate-[1.2deg] border border-[rgba(0,0,0,0.15)]" />
+          <div className="absolute inset-x-5 md:inset-x-7 top-9 bottom-4 bg-[#f4f1e9] rounded-[3px] -rotate-[0.8deg] border border-[rgba(0,0,0,0.15)]" />
+
+          <div className="relative" style={{ perspective: 1400 }}>
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.div
+                key={p.name}
+                custom={dir}
+                variants={{
+                  enter: (d: number) => ({ rotateX: d >= 0 ? -70 : 0, y: d >= 0 ? 0 : 40, opacity: d >= 0 ? 0 : 0 }),
+                  center: { rotateX: 0, y: 0, opacity: 1 },
+                  exit: (d: number) => (d >= 0 ? { rotateX: 85, y: -30, opacity: 0 } : { y: 40, opacity: 0 }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.38, ease: [0.45, 0, 0.2, 1] }}
+                style={{ transformOrigin: "50% 0%" }}
+                className="relative bg-[var(--paper-2)] rounded-[3px] border border-[rgba(0,0,0,0.2)] px-5 md:px-7 pt-6 pb-6 max-h-[72vh] overflow-y-auto"
+              >
+                <div className="absolute inset-0 pointer-events-none opacity-70"
+                  style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px)" }} />
+
+                <div className="relative">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="mono-label text-[var(--ink-3)]">case file · project {String(idx + 1).padStart(2, "0")}</span>
+                    <span className="sticker bg-[var(--yellow)] !text-[0.55rem] rotate-[3deg]">{p.tags[0]}</span>
+                  </div>
+
+                  <h3 className="font-pixel uppercase text-[2.6rem] md:text-[3rem] leading-[0.88] mb-4">{p.name}</h3>
+                  {p.badge && <span className="sticker bg-[var(--yellow)] !text-[0.62rem] mb-4 rotate-[-2deg] border border-[var(--ink)]">{p.badge}</span>}
+
+                  <div className="relative mb-5">
+                    <span className="tape -top-3 right-6 rotate-[6deg]" />
+                    <VizScreen key={p.name} vizType={p.vizType} />
+                  </div>
+
+                  <p className="text-[0.92rem] leading-[1.7] text-[var(--ink-2)] mb-5">{p.desc}</p>
+
+                  {/* Screenshots, taped onto the sheet */}
+                  {p.screenshots && p.screenshots.length > 0 && (
+                    <div className="flex flex-wrap gap-4 mb-6">
+                      {p.screenshots.map((shot, i) => (
+                        <figure key={shot.src} className="polaroid w-[46%] min-w-[150px] flex-1 h-auto !pb-7" style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }}>
+                          <span className={`tape ${i % 2 ? "pink" : "blue"} -top-3 left-1/2 -translate-x-1/2 rotate-[-4deg]`} />
+                          <img src={shot.src} alt={shot.caption ?? `${p.name} screenshot ${i + 1}`} className="!h-auto aspect-[16/10] object-cover object-top" loading="lazy" />
+                          {shot.caption && <figcaption>{shot.caption}</figcaption>}
+                        </figure>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* The story: hardest part + takeaway */}
+                  {(p.challenge || p.learned) && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                      {p.challenge && (
+                        <div className="sticky-note bg-[var(--pink)] rotate-[-1deg]">
+                          <div className="mono-label mb-1.5">the tricky part</div>
+                          <p className="text-[0.84rem] leading-relaxed">{p.challenge}</p>
+                        </div>
+                      )}
+                      {p.learned && (
+                        <div className="sticky-note bg-[var(--mint)] rotate-[1deg]">
+                          <div className="mono-label mb-1.5">what I learned</div>
+                          <p className="text-[0.84rem] leading-relaxed">{p.learned}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="font-hand text-[1.35rem] mb-2">built with ✓</div>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 list-none m-0 p-0 mb-6">
+                    {p.tags.map((t, i) => (
+                      <li key={t} className="flex items-center gap-2.5 h-7 text-[0.84rem]">
+                        <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" aria-hidden>
+                          <path d="M3 10 L 8 15 L 18 2" fill="none" stroke={["var(--blue)", "var(--green)", "var(--pink)"][i % 3]} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <RateStars project={p.name} summary={ratings[p.name]} onRated={(stars) => onRated(p.name, stars)} />
+
+                  <div className="flex flex-wrap gap-3">
+                    {p.githubUrl && (
+                      <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-ink no-underline">
+                        <span className="dot"><i className="fa-brands fa-github text-[0.55rem] text-white" /></span> View code
+                      </a>
+                    )}
+                    {p.liveDemoUrl && (
+                      <a href={p.liveDemoUrl} target="_blank" rel="noopener noreferrer" className="btn-paper no-underline">
+                        <i className="fa-solid fa-bolt" /> Live demo
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Controls */}
+          <div className="relative flex items-center justify-between mt-4">
+            <button onClick={() => go(-1)} className="btn-paper !py-2 !px-3" aria-label="Previous project">← prev</button>
+            <span className="font-mono text-[0.7rem] font-bold text-[var(--ink)] bg-[var(--paper-2)] border-[1.5px] border-[var(--ink)] rounded-[3px] px-2 py-1">
+              {String(idx + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            </span>
+            <button onClick={() => go(1)} className="btn-paper !py-2 !px-3" aria-label="Next project">next →</button>
+          </div>
+        </div>
+
+        <button
+          onClick={onClose}
+          className="absolute -top-3 -right-3 w-10 h-10 rounded-full grid place-items-center bg-[var(--pink)] border-[1.5px] border-[var(--ink)] text-[var(--ink)] z-30 hover:rotate-90 transition-transform"
+          style={{ boxShadow: "2px 2px 0 var(--ink)" }}
+          aria-label="Close case file"
+        >
+          <i className="fa-solid fa-xmark" />
+        </button>
+        <p className="hidden md:block text-center font-hand text-[1.05rem] text-[var(--paper-2)] mt-3 drop-shadow">
+          ← → to flip pages · esc to close
+        </p>
+      </motion.div>
+    </div>
+  );
+};
+
 const ProjectsSection = () => {
+  const [open, setOpen] = useState<number | null>(null);
+  const [ratings, setRatings] = useState<Ratings>({});
+
+  useEffect(() => {
+    if (!supabaseEnabled) return;
+    fetchRatings()
+      .then((rows) => setRatings(Object.fromEntries(rows.map((r) => [r.project, r]))))
+      .catch(() => {});
+  }, []);
+
+  const onRated = (project: string, stars: number) =>
+    setRatings((prev) => {
+      const cur = prev[project] ?? { project, average: 0, votes: 0 };
+      const votes = cur.votes + 1;
+      return { ...prev, [project]: { project, votes, average: (cur.average * cur.votes + stars) / votes } };
+    });
+
   return (
     <section id="projects" className="section-padding">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -730,6 +1061,7 @@ const ProjectsSection = () => {
           <h2 className="pixel-title">Featured Works</h2>
         </div>
         <div className="flex items-center gap-3">
+          <span className="font-hand text-[1.15rem] text-[var(--ink-2)] hidden sm:inline">open any case file ↓</span>
           <span className="sticker bg-[var(--green)] text-white rotate-[3deg]">
             <i className="fa-solid fa-circle-check" /> all builds passing
           </span>
@@ -738,11 +1070,17 @@ const ProjectsSection = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-10">
         {projects.map((p, i) => (
-          <ProjectCard key={p.name} project={p} index={i} featured={i === 0} />
+          <ProjectCard key={p.name} project={p} index={i} featured={i === 0} onOpen={() => setOpen(i)} rating={ratings[p.name]} />
         ))}
       </div>
 
       <GithubStats />
+
+      {/* Portal: the section sits inside a transformed reveal wrapper, which would trap position:fixed */}
+      {createPortal(
+        <AnimatePresence>{open !== null && <ClipboardViewer start={open} onClose={() => setOpen(null)} ratings={ratings} onRated={onRated} />}</AnimatePresence>,
+        document.body,
+      )}
     </section>
   );
 };

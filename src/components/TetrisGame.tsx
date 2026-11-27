@@ -79,9 +79,8 @@ const TetrisGame = () => {
   // Lock body scroll while open
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
+    return () => { document.body.style.overflow = ""; };
   }, [open]);
 
   const lockPiece = useCallback(() => {
@@ -227,7 +226,7 @@ const TetrisGame = () => {
   );
 
   return (
-    <div className="fixed inset-0 z-[3000] grid place-items-center bg-[rgba(20,18,14,0.55)] backdrop-blur-[2px] p-4" onClick={() => setOpen(false)}>
+    <div className="fixed inset-0 z-[3000] grid grid-cols-[minmax(0,1fr)] place-items-center bg-[rgba(20,18,14,0.55)] backdrop-blur-[2px] p-4" onClick={() => setOpen(false)}>
       <div
         className="relative bg-[#f3f0e8] border-[1.5px] border-[#161616] rounded-[6px] p-4 md:p-5 text-[#161616] rotate-[-1deg]"
         style={{ boxShadow: "6px 6px 0 #161616" }}
@@ -261,7 +260,7 @@ const TetrisGame = () => {
             )}
           </div>
 
-          <div className="flex flex-col gap-3 w-[120px]">
+          <div className="flex flex-col gap-3 w-[92px] md:w-[120px]">
             {[["score", score], ["lines", lines], ["level", Math.floor(lines / 10) + 1], ["best", Math.max(best, score)]].map(([k, v]) => (
               <div key={k} className="bg-white border-[1.5px] border-[#161616] rounded-[3px] px-2.5 py-1.5">
                 <div className="mono-label text-[#777267]">{k}</div>
