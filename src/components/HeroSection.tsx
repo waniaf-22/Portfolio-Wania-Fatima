@@ -4,21 +4,21 @@ import profileImg from "@/assets/wania-profile.jpg";
 const phrases = [
   "Computer Science Student",
   "AI Builder",
-  "Creative Technologist",
-  "Media Strategist",
+  "Full-Stack Developer",
+  "ML Enthusiast",
 ];
 
 const marqueeChips = [
   { icon: "✦", label: "AI Builder" },
   { icon: "◎", label: "LLM Engineer" },
   { icon: "⬡", label: "Full Stack" },
-  { icon: "⚡", label: "Prompt Expert" },
+  { icon: "⚡", label: "Prompt Engineering" },
   { icon: "◈", label: "ML Research" },
-  { icon: "⊹", label: "Brand Strategy" },
-  { icon: "△", label: "Leadership" },
-  { icon: "◌", label: "Creative Tech" },
-  { icon: "✦", label: "10M+ Reach" },
-  { icon: "◎", label: "Media Director" },
+  { icon: "⊹", label: "Python" },
+  { icon: "△", label: "C / C++" },
+  { icon: "◌", label: "TypeScript" },
+  { icon: "✦", label: "REST APIs" },
+  { icon: "◎", label: "PostgreSQL" },
   { icon: "⬡", label: "PyTorch" },
   { icon: "⚡", label: "React / Next.js" },
 ];
@@ -26,7 +26,27 @@ const marqueeChips = [
 const HeroSection = () => {
   const heroCanvasRef = useRef<HTMLCanvasElement>(null);
   const [typedText, setTypedText] = useState("");
-  const [resumeOpen, setResumeOpen] = useState(false);
+  const auroraRef = useRef<HTMLDivElement>(null);
+
+  // ─── Mouse parallax: aurora drifts with the cursor, content counter-shifts slightly ───
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const x = e.clientX / window.innerWidth - 0.5;
+        const y = e.clientY / window.innerHeight - 0.5;
+        if (auroraRef.current) auroraRef.current.style.transform = `translate3d(${x * 60}px, ${y * 60}px, 0)`;
+      });
+    };
+    document.addEventListener("mousemove", onMove);
+    return () => {
+      document.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // ─── Typing animation ───
   useEffect(() => {
@@ -155,7 +175,7 @@ const HeroSection = () => {
   return (
     <section id="hero" className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-10">
       {/* Aurora background */}
-      <div className="absolute inset-0 overflow-hidden z-0">
+      <div ref={auroraRef} className="absolute inset-[-80px] overflow-hidden z-0 transition-transform duration-700 ease-out">
         <div className="aurora-orb orb1" />
         <div className="aurora-orb orb2" />
         <div className="aurora-orb orb3" />
@@ -170,6 +190,7 @@ const HeroSection = () => {
         {/* Profile Picture with animated glow */}
         <div className="mb-6 fade-in d1 relative group">
           <div className="absolute inset-0 rounded-full blur-2xl bg-[var(--purple)] opacity-30 group-hover:opacity-60 transition-opacity duration-700"></div>
+          <div className="profile-ring" aria-hidden />
           <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-[rgba(255,255,255,0.1)] shadow-[0_0_50px_rgba(139,92,246,0.3)] relative z-10 bg-[var(--black)]">
             <img src={profileImg} alt="Wania Fatima" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
           </div>
@@ -183,17 +204,19 @@ const HeroSection = () => {
 
         {/* Name */}
         <div className="fade-in d3 mb-6">
-          <h1 className="text-[clamp(3.5rem,9vw,8rem)] font-display font-bold leading-[0.95] tracking-tighter">
-            <span className="text-[var(--white)] drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">Wania </span>
-            <span
-              style={{
-                background: "var(--grad1)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                filter: "drop-shadow(0 0 40px rgba(139,92,246,0.4))"
-              }}
-            >
-              Fatima
+          <h1
+            aria-label="Wania Fatima"
+            className="hero-name text-[clamp(3.5rem,9vw,8rem)] font-display font-bold leading-[0.95] tracking-tighter"
+          >
+            <span aria-hidden className="text-[var(--white)] drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+              {"Wania".split("").map((ch, i) => (
+                <span key={i} className="hero-letter" style={{ animationDelay: `${0.35 + i * 0.06}s` }}>{ch}</span>
+              ))}
+            </span>{" "}
+            <span aria-hidden className="hero-gradient-word">
+              {"Fatima".split("").map((ch, i) => (
+                <span key={i} className="hero-letter hero-letter-grad" style={{ animationDelay: `${0.7 + i * 0.06}s`, backgroundPosition: `${(i / 5) * 100}% 50%` }}>{ch}</span>
+              ))}
             </span>
           </h1>
         </div>
@@ -210,7 +233,7 @@ const HeroSection = () => {
         <div className="flex flex-wrap justify-center gap-5 fade-in d5 relative">
           <a
             href="#projects"
-            className="px-8 py-3.5 rounded-full text-white text-[0.95rem] font-medium no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(139,92,246,0.4)]"
+            className="magnetic hero-cta-primary px-8 py-3.5 rounded-full text-white text-[0.95rem] font-medium no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(139,92,246,0.4)]"
             style={{ background: "var(--grad1)" }}
           >
             Explore Work
@@ -218,48 +241,19 @@ const HeroSection = () => {
 
           <a
             href="#contact"
-            className="px-8 py-3.5 rounded-full text-[var(--white)] text-[0.95rem] font-medium border border-[var(--dark-border)] no-underline transition-all duration-300 hover:border-[var(--cyan)] hover:bg-[rgba(6,182,212,0.05)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(6,182,212,0.2)] bg-[rgba(5,5,5,0.4)] backdrop-blur-md"
+            className="magnetic px-8 py-3.5 rounded-full text-[var(--white)] text-[0.95rem] font-medium border border-[var(--dark-border)] no-underline transition-all duration-300 hover:border-[var(--cyan)] hover:bg-[rgba(6,182,212,0.05)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(6,182,212,0.2)] bg-[rgba(5,5,5,0.4)] backdrop-blur-md"
           >
             Let's Talk
           </a>
 
-          {/* Resume Dropdown */}
-          <div className="relative">
-            <button
-              onClick={() => setResumeOpen(!resumeOpen)}
-              className="px-8 py-3.5 rounded-full text-[var(--white)] text-[0.95rem] font-medium border border-[var(--dark-border)] transition-all duration-300 hover:border-[var(--purple)] hover:bg-[rgba(139,92,246,0.05)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(139,92,246,0.2)] bg-[rgba(5,5,5,0.4)] backdrop-blur-md flex items-center gap-2 cursor-pointer"
-            >
-              Resume <i className={`fa-solid fa-chevron-down text-[0.75rem] transition-transform duration-300 ${resumeOpen ? 'rotate-180' : ''}`}></i>
-            </button>
-
-            {resumeOpen && (
-              <>
-                {/* Click outside backdrop */}
-                <div className="fixed inset-0 z-40" onClick={() => setResumeOpen(false)} />
-
-                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-48 rounded-2xl border border-[var(--dark-border)] bg-[rgba(10,10,20,0.95)] backdrop-blur-xl p-2 shadow-2xl z-50">
-                  <a
-                    href="https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setResumeOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-[0.85rem] text-[var(--lg)] hover:text-white hover:bg-[rgba(139,92,246,0.15)] rounded-xl no-underline transition-colors duration-200"
-                  >
-                    <i className="fa-solid fa-code text-[var(--cyan)] text-base"></i> Tech Resume
-                  </a>
-                  <a
-                    href="https://drive.google.com/file/d/1D4qV5cyxbEt3fi-V-ywjcWauZrxF0Ewo/view?usp=drive_link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setResumeOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-[0.85rem] text-[var(--lg)] hover:text-white hover:bg-[rgba(236,72,153,0.15)] rounded-xl no-underline transition-colors duration-200"
-                  >
-                    <i className="fa-solid fa-bullhorn text-[var(--pink)] text-base"></i> Media Resume
-                  </a>
-                </div>
-              </>
-            )}
-          </div>
+          <a
+            href="https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="magnetic px-8 py-3.5 rounded-full text-[var(--white)] text-[0.95rem] font-medium border border-[var(--dark-border)] no-underline transition-all duration-300 hover:border-[var(--purple)] hover:bg-[rgba(139,92,246,0.05)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(139,92,246,0.2)] bg-[rgba(5,5,5,0.4)] backdrop-blur-md flex items-center gap-2"
+          >
+            Resume <i className="fa-solid fa-arrow-up-right-from-square text-[0.75rem]"></i>
+          </a>
         </div>
       </div>
 

@@ -21,39 +21,32 @@ const CustomCursor = () => {
       rx += (mx - rx) * 0.18;
       ry += (my - ry) * 0.18;
       ring.style.transform = `translate(calc(${rx}px - 50%), calc(${ry}px - 50%))`;
-      requestAnimationFrame(animRing);
+      rafId = requestAnimationFrame(animRing);
     };
 
     document.addEventListener("mousemove", onMouseMove);
-    const rafId = requestAnimationFrame(animRing);
+    let rafId = requestAnimationFrame(animRing);
 
-    // Interactive element hover scaling
-    const interactiveEls = document.querySelectorAll("a, button, .project-card, .skill-chip, .creative-card, .award-card");
-    const onEnter = () => {
-      cursor.style.width = "6px";
-      cursor.style.height = "6px";
-      ring.style.width = "60px";
-      ring.style.height = "60px";
+    // Interactive element hover scaling — delegated so elements rendered later also work
+    const SELECTOR = "a, button, .project-card, .skill-chip, .creative-card, .award-card, .cert-card";
+    let hovering = false;
+    const onOver = (e: MouseEvent) => {
+      const isInteractive = !!(e.target as Element | null)?.closest(SELECTOR);
+      if (isInteractive === hovering) return;
+      hovering = isInteractive;
+      cursor.style.width = isInteractive ? "6px" : "12px";
+      cursor.style.height = isInteractive ? "6px" : "12px";
+      ring.style.width = isInteractive ? "60px" : "40px";
+      ring.style.height = isInteractive ? "60px" : "40px";
+      ring.style.borderColor = isInteractive ? "rgba(6,182,212,0.8)" : "";
+      ring.style.background = isInteractive ? "rgba(6,182,212,0.06)" : "";
     };
-    const onLeave = () => {
-      cursor.style.width = "12px";
-      cursor.style.height = "12px";
-      ring.style.width = "40px";
-      ring.style.height = "40px";
-    };
-
-    interactiveEls.forEach((el) => {
-      el.addEventListener("mouseenter", onEnter);
-      el.addEventListener("mouseleave", onLeave);
-    });
+    document.addEventListener("mouseover", onOver);
 
     return () => {
       document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseover", onOver);
       cancelAnimationFrame(rafId);
-      interactiveEls.forEach((el) => {
-        el.removeEventListener("mouseenter", onEnter);
-        el.removeEventListener("mouseleave", onLeave);
-      });
     };
   }, []);
 

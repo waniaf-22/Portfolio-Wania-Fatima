@@ -9,7 +9,6 @@ const FORM_ID = "xkoalwko"; // ← replace this
 const socialLinks = [
   { icon: "⌥", label: "github.com/waniaf-22",           url: "https://github.com/waniaf-22" },
   { icon: "in", label: "linkedin.com/in/wania-fatima1",  url: "https://www.linkedin.com/in/wania-fatima1" },
-  { icon: "ig", label: "wfx.ania",                       url: "https://www.instagram.com/wfx.ania/" },
   { icon: "@",  label: "waniaf59@gmail.com",              url: "mailto:waniaf59@gmail.com" },
 ];
 
@@ -82,7 +81,7 @@ const ContactSection = () => {
             Let's build something remarkable.
           </h2>
           <p className="text-[var(--lg)] text-[0.95rem] leading-[1.8] mb-8">
-            Whether you're hiring an AI engineer, a creative strategist, or someone who operates at the intersection of both — I'd love to talk.
+            Whether you're hiring an AI engineer, a full-stack developer, or need help shipping an intelligent product — I'd love to talk.
           </p>
 
           <div className="flex flex-col gap-4">

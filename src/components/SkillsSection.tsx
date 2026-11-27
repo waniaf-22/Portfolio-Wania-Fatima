@@ -11,16 +11,6 @@ const skillGroups = [
     color: "#a78bfa",
     skills: ["Python", "React / Next.js", "Node.js", "REST APIs", "C++", "JavaScript", "GitHub", "Assembly"],
   },
-  {
-    label: "Creative",
-    color: "#f472b6",
-    skills: ["Brand Strategy", "Video Editing", "Figma", "Meta Ads", "Photography", "Graphic Design", "Content Strategy"],
-  },
-  {
-    label: "Leadership",
-    color: "#fbbf24",
-    skills: ["Leadership", "PROCOM Director", "Event Management", "Community Building"],
-  },
 ];
 
 const SkillsSection = () => {

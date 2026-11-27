@@ -5,16 +5,13 @@ import NoiseOverlay from "@/components/NoiseOverlay";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
-import MetricsSection from "@/components/MetricsSection";
 import ToolsSection from "@/components/ToolsSection";
 import SkillsSection from "@/components/SkillsSection";
 import ProjectsSection from "@/components/ProjectsSection";
-import LeadershipSection from "@/components/LeadershipSection";
-import ExperienceSection from "@/components/ExperienceSection";
-import TestimonialsSection from "@/components/TestimonialsSection";
 import EducationSection from "@/components/EducationSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import { ScrollProgress, CursorSpotlight, InteractionFX, Reveal, BackToTop } from "@/components/Effects";
 
 const Divider = () => <div className="section-divider" />;
 
@@ -41,36 +38,33 @@ const Index = () => {
       <div
         style={{
           opacity: loaded ? 1 : 0,
-          transform: loaded ? "translateY(0)" : "translateY(16px)",
+          // "none" (not translateY(0)) so fixed children like the navbar stay pinned to the viewport
+          transform: loaded ? "none" : "translateY(16px)",
           transition: loaded ? "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s" : "none",
         }}
       >
         <CustomCursor />
         <NoiseOverlay />
+        <CursorSpotlight />
+        <InteractionFX />
         <Navbar />
         <HeroSection />
         <Divider />
-        <AboutSection />
+        <Reveal><AboutSection /></Reveal>
         <Divider />
-        <MetricsSection />
+        <Reveal><ToolsSection /></Reveal>
         <Divider />
-        <ToolsSection />
+        <Reveal><SkillsSection /></Reveal>
         <Divider />
-        <SkillsSection />
+        <Reveal><ProjectsSection /></Reveal>
         <Divider />
-        <ProjectsSection />
+        <Reveal><EducationSection /></Reveal>
         <Divider />
-        <LeadershipSection />
-        <Divider />
-        <ExperienceSection />
-        <Divider />
-        <EducationSection />
-        <Divider />
-        <TestimonialsSection />
-        <Divider />
-        <ContactSection />
+        <Reveal><ContactSection /></Reveal>
         <Footer />
       </div>
+      {loaded && <ScrollProgress />}
+      {loaded && <BackToTop />}
     </>
   );
 };

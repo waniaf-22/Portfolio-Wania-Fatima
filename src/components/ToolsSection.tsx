@@ -1,28 +1,5 @@
 import { useState } from "react";
 
-const socialGroups = [
-  {
-    label: "Platforms I Manage",
-    tools: ["Instagram", "Facebook", "X (Twitter)", "Threads", "LinkedIn", "TikTok", "YouTube"],
-  },
-  {
-    label: "Ads",
-    tools: ["Meta Ads Manager"],
-  },
-  {
-    label: "Management & Strategy",
-    tools: ["Meta Business Suite", "Buffer", "Trello", "Google Analytics"],
-  },
-  {
-    label: "AI Content Writing",
-    tools: ["ChatGPT", "Gemini", "Claude"],
-  },
-  {
-    label: "Creative & Editing",
-    tools: ["Canva", "Adobe Illustrator", "Adobe Premiere Pro", "CapCut"],
-  },
-];
-
 const techGroups = [
   {
     label: "Languages",
@@ -46,7 +23,11 @@ const techGroups = [
   },
   {
     label: "Other",
-    tools: ["Raylib", "Figma", "Git", "GitHub"],
+    tools: ["Raylib", "Git", "GitHub"],
+  },
+  {
+    label: "AI Assistants",
+    tools: ["ChatGPT", "Gemini", "Claude"],
   },
 ];
 
@@ -125,31 +106,15 @@ const ToolsSection = () => (
       <div className="mb-14">
         <p className="text-[0.72rem] tracking-[0.3em] uppercase text-[var(--purple)] mb-4">My Arsenal</p>
         <h2 className="text-[clamp(2.2rem,4vw,3.5rem)] font-display font-bold tracking-tight leading-[1.1]">
-          Tools & Platforms
+          Tech Stack
         </h2>
       </div>
 
       {/* Two-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-
-        {/* LEFT: Social Media */}
-        <div>
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-1 h-5 rounded-full" style={{ background: "#ec4899" }} />
-            <h3 className="text-[0.95rem] font-display font-semibold text-white">Social Media & Creative</h3>
-          </div>
-          <PillGroup groups={socialGroups} accentColor="#ec4899" />
-        </div>
-
-        {/* Divider */}
-        <div className="hidden lg:block absolute" />
+      <div>
 
         {/* RIGHT: Tech Stack */}
         <div>
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-1 h-5 rounded-full" style={{ background: "#8b5cf6" }} />
-            <h3 className="text-[0.95rem] font-display font-semibold text-white">Tech Stack</h3>
-          </div>
           <PillGroup groups={techGroups} accentColor="#8b5cf6" />
         </div>
 

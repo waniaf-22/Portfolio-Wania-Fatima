@@ -351,7 +351,7 @@ function useCompilerViz(ref: React.RefObject<HTMLDivElement | null>) {
         const offsetX = (canvas.width - 11 * scale) / 2;
         const offsetY = (canvas.height - 8 * scale) / 2;
 
-        for (let i = 0; i < currentPixel; i++) {
+        for (let i = 0; i < Math.min(currentPixel, pixels.length); i++) {
           const p = pixels[i];
           ctx.fillStyle = `hsl(${(280 + i * 3) % 360}, 85%, 65%)`;
           ctx.fillRect(offsetX + p.x * scale, offsetY + p.y * scale, scale - 1, scale - 1);
