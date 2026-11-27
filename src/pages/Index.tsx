@@ -6,7 +6,6 @@ import AboutSection from "@/components/AboutSection";
 import ToolsSection from "@/components/ToolsSection";
 import SkillsSection from "@/components/SkillsSection";
 import ProjectsSection from "@/components/ProjectsSection";
-import PlaygroundSection from "@/components/PlaygroundSection";
 import EducationSection from "@/components/EducationSection";
 import ContactSection from "@/components/ContactSection";
 import WinsSection from "@/components/WinsSection";
@@ -64,8 +63,6 @@ const Index = () => {
         <Reveal><SkillsSection /></Reveal>
         <Divider />
         <Reveal><ProjectsSection /></Reveal>
-        <Divider />
-        <Reveal><PlaygroundSection /></Reveal>
         <Divider />
         <Reveal><EducationSection /></Reveal>
         <Divider />

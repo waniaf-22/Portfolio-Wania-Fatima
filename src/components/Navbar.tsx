@@ -9,7 +9,6 @@ const navItems = [
   { label: "Stack", href: "#tools", icon: "fa-solid fa-layer-group" },
   { label: "Skills", href: "#skills", icon: "fa-solid fa-bolt" },
   { label: "Work", href: "#projects", icon: "fa-solid fa-table-cells-large" },
-  { label: "Fun", href: "#playground", icon: "fa-solid fa-shapes" },
   { label: "School", href: "#education", icon: "fa-solid fa-graduation-cap" },
 ];
 

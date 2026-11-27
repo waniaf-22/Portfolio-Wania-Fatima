@@ -35,7 +35,6 @@ const CommandPalette = () => {
         { label: "Tech Stack", icon: "fa-solid fa-layer-group", run: go("tools"), keywords: ["tools"] },
         { label: "Skills", icon: "fa-solid fa-bolt", run: go("skills") },
         { label: "Featured Works", icon: "fa-solid fa-table-cells-large", run: go("projects"), keywords: ["projects", "work"] },
-        { label: "Playground", icon: "fa-solid fa-shapes", run: go("playground"), keywords: ["fun"] },
         { label: "School", icon: "fa-solid fa-graduation-cap", run: go("education"), keywords: ["education", "cgpa"] },
         { label: "Contact", icon: "fa-solid fa-envelope", run: go("contact"), keywords: ["email", "hire"] },
       ],

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { on } from "@/lib/events";
 
 /* A tiny pixel Tetris, opened by the Konami code, the terminal (`tetris`),
-   the command palette, or the playground cartridge. */
+   or the command palette. */
 
 const COLS = 10;
 const ROWS = 20;

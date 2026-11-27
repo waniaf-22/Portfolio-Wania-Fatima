@@ -1,6 +1,6 @@
 /**
  * Tiny window-event bus so far-apart widgets (terminal, command palette,
- * playground stickers, navbar) can trigger the shared fun stuff without prop-drilling.
+ * navbar) can trigger the shared fun stuff without prop-drilling.
  */
 export type FxEvent = "wf:tetris" | "wf:lamp" | "wf:palette";
 
