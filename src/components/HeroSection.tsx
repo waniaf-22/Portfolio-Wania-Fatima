@@ -47,8 +47,9 @@ const HeroSection = () => (
       </div>
 
       {/* Tagline */}
-      <h2 className="fade-in d3 text-[clamp(1.4rem,3vw,2.2rem)] font-semibold tracking-tight leading-[1.25] text-[var(--ink)] max-w-[600px] mb-8">
-        I build <span className="highlight">intelligent software</span> that actually <span className="squiggle">ships</span>.
+      <h2 className="fade-in d3 text-[clamp(1.4rem,3vw,2.2rem)] font-semibold tracking-tight leading-[1.25] text-[var(--ink)] max-w-[640px] mb-8">
+        <span className="highlight">AI & software engineer</span> in the making, turning models into products people{" "}
+        <span className="squiggle">actually use</span>.
       </h2>
 
       {/* Interactive terminal */}

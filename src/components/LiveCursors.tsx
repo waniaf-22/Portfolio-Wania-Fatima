@@ -8,7 +8,7 @@ import { motion, useAnimationControls } from "framer-motion";
 const CURSORS = [
   { label: "Python", color: "#f6cf45", text: "#161616", start: { x: 0.16, y: 0.86 } },
   { label: "React", color: "#3557ff", text: "#ffffff", start: { x: 0.88, y: 0.4 } },
-  { label: "LLMs", color: "#ff6fa8", text: "#161616", start: { x: 0.74, y: 0.78 } },
+  { label: "PyTorch", color: "#ff6fa8", text: "#161616", start: { x: 0.74, y: 0.78 } },
 ];
 
 // Keep cursors in the side gutters / lower area so they never sit on the name
