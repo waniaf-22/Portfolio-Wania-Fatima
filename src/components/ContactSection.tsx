@@ -1,6 +1,6 @@
 import { useState } from "react";
-import profileImg from "@/assets/wania-profile.jpg";
-import aboutImg from "@/assets/about-photo.jpg";
+import helloImg from "@/assets/wania-hello.jpg";
+import casualImg from "@/assets/wania-casual.jpg";
 
 // ─── Formspree setup ──────────────────────────────────────────────────────
 // 1. Go to https://formspree.io → Sign up free
@@ -87,12 +87,12 @@ const ContactSection = () => {
       {/* Side polaroids */}
       <figure className="polaroid hidden lg:block absolute left-0 top-36 w-[160px] h-[195px] rotate-[-8deg]">
         <span className="tape pink -top-3 left-1/2 -translate-x-1/2 rotate-[4deg]" />
-        <img src={aboutImg} alt="" />
-        <figcaption>usually coding</figcaption>
+        <img src={casualImg} alt="Wania in a striped green shirt" />
+        <figcaption>off the clock :)</figcaption>
       </figure>
       <figure className="polaroid hidden lg:block absolute right-0 top-52 w-[160px] h-[195px] rotate-[7deg]">
         <span className="tape blue -top-3 left-1/2 -translate-x-1/2 rotate-[-5deg]" />
-        <img src={profileImg} alt="" />
+        <img src={helloImg} alt="Wania smiling in a university hallway" />
         <figcaption>say hi!</figcaption>
       </figure>
 

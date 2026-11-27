@@ -1,4 +1,4 @@
-import aboutImg from "@/assets/about-photo.jpg";
+import FlipbookPolaroid from "@/components/FlipbookPolaroid";
 
 import { RESUME_URL } from "@/lib/events";
 
@@ -72,11 +72,7 @@ const AboutSection = () => (
           </p>
         </div>
 
-        <figure className="polaroid w-[200px] h-[240px] mx-auto rotate-[4deg]">
-          <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[-6deg]" />
-          <img src={aboutImg} alt="Wania at work" />
-          <figcaption>building things</figcaption>
-        </figure>
+        <FlipbookPolaroid className="mx-auto rotate-[4deg]" caption="caught mid-build" />
       </div>
 
       {/* Journey as sticky notes */}
