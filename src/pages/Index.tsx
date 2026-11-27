@@ -1,40 +1,45 @@
 import { useState, useCallback } from "react";
 import Preloader from "@/components/Preloader";
-import CustomCursor from "@/components/CustomCursor";
-import NoiseOverlay from "@/components/NoiseOverlay";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ToolsSection from "@/components/ToolsSection";
 import SkillsSection from "@/components/SkillsSection";
 import ProjectsSection from "@/components/ProjectsSection";
+import PlaygroundSection from "@/components/PlaygroundSection";
 import EducationSection from "@/components/EducationSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
-import { ScrollProgress, CursorSpotlight, InteractionFX, Reveal, BackToTop } from "@/components/Effects";
+import TetrisGame from "@/components/TetrisGame";
+import LampMode from "@/components/LampMode";
+import CommandPalette from "@/components/CommandPalette";
+import { ScrollProgress, InteractionFX, Reveal, BackToTop } from "@/components/Effects";
 
-const Divider = () => <div className="section-divider" />;
+/** Hand-drawn dashed "page break" between sections */
+const Divider = () => (
+  <div className="max-w-[1100px] mx-auto px-6 md:px-16" aria-hidden>
+    <svg viewBox="0 0 1000 12" preserveAspectRatio="none" className="w-full h-3 text-[var(--ink)] opacity-25">
+      <path d="M0 6 Q 50 1 100 6 T 200 6 T 300 6 T 400 6 T 500 6 T 600 6 T 700 6 T 800 6 T 900 6 T 1000 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 7" />
+    </svg>
+  </div>
+);
 
 const Index = () => {
   const [loaded, setLoaded] = useState(false);
 
   const handlePreloaderDone = useCallback(() => {
     setLoaded(true);
-    // Unlock body scroll
     document.body.style.overflow = "";
   }, []);
 
-  // Lock scroll while preloader is showing
   if (!loaded) {
     document.body.style.overflow = "hidden";
   }
 
   return (
     <>
-      {/* Preloader — unmounts itself after fade-out */}
       {!loaded && <Preloader onComplete={handlePreloaderDone} />}
 
-      {/* Main content — fades in once preloader completes */}
       <div
         style={{
           opacity: loaded ? 1 : 0,
@@ -43,13 +48,9 @@ const Index = () => {
           transition: loaded ? "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s" : "none",
         }}
       >
-        <CustomCursor />
-        <NoiseOverlay />
-        <CursorSpotlight />
         <InteractionFX />
         <Navbar />
         <HeroSection />
-        <Divider />
         <Reveal><AboutSection /></Reveal>
         <Divider />
         <Reveal><ToolsSection /></Reveal>
@@ -58,6 +59,8 @@ const Index = () => {
         <Divider />
         <Reveal><ProjectsSection /></Reveal>
         <Divider />
+        <Reveal><PlaygroundSection /></Reveal>
+        <Divider />
         <Reveal><EducationSection /></Reveal>
         <Divider />
         <Reveal><ContactSection /></Reveal>
@@ -65,6 +68,9 @@ const Index = () => {
       </div>
       {loaded && <ScrollProgress />}
       {loaded && <BackToTop />}
+      <TetrisGame />
+      <LampMode />
+      <CommandPalette />
     </>
   );
 };

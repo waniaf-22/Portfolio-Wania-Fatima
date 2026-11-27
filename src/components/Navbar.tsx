@@ -1,25 +1,27 @@
 import { useState, useEffect } from "react";
+import { emit, RESUME_URL } from "@/lib/events";
 
 const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Stack", href: "#tools" },
-  { label: "Work", href: "#projects" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "#hero", icon: "fa-solid fa-star" },
+  { label: "About", href: "#about", icon: "fa-solid fa-user" },
+  { label: "Stack", href: "#tools", icon: "fa-solid fa-layer-group" },
+  { label: "Skills", href: "#skills", icon: "fa-solid fa-bolt" },
+  { label: "Work", href: "#projects", icon: "fa-solid fa-table-cells-large" },
+  { label: "Fun", href: "#playground", icon: "fa-solid fa-shapes" },
+  { label: "School", href: "#education", icon: "fa-solid fa-graduation-cap" },
 ];
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [active, setActive] = useState("");
+  const [active, setActive] = useState("hero");
 
-  // Highlight the nav link for the section currently in view
   useEffect(() => {
-    const ids = navItems.map((n) => n.href.slice(1));
+    const ids = [...navItems.map((n) => n.href.slice(1)), "contact"];
     const onScroll = () => {
+      setScrolled(window.scrollY > 20);
       const probe = window.innerHeight * 0.35;
-      let current = "";
+      let current = "hero";
       for (const id of ids) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= probe) current = id;
@@ -31,93 +33,99 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-[100] flex items-center justify-between px-6 md:px-12 transition-all duration-300 ${
-        scrolled
-          ? "py-3 bg-[rgba(5,5,5,0.9)] backdrop-blur-xl shadow-lg border-b border-[var(--dark-border)]"
-          : "py-5 bg-transparent"
+      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+        scrolled ? "bg-[rgba(251,250,246,0.92)] backdrop-blur-md border-b border-[rgba(0,0,0,0.1)]" : "bg-transparent"
       }`}
     >
-      <a
-        href="#hero"
-        className="text-sm font-display font-semibold tracking-[0.15em] uppercase"
-        style={{
-          background: "var(--grad1)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-        }}
-      >
-        WF
-      </a>
+      <div className="max-w-[1200px] mx-auto flex items-center justify-between px-4 md:px-8 py-3">
+        {/* Logo: tiny pixel badge */}
+        <a href="#hero" className="flex items-center gap-2 no-underline" aria-label="Home">
+          <span className="w-7 h-7 rounded-full bg-[var(--pink)] border-[1.5px] border-[var(--ink)] grid place-items-center font-pixel text-[0.95rem] text-[var(--ink)] leading-none">
+            W
+          </span>
+        </a>
 
-      {/* Desktop links */}
-      <div className="hidden md:flex items-center gap-8">
-        <ul className="flex gap-8 list-none m-0 p-0">
+        {/* Desktop tabs */}
+        <ul className="hidden md:flex items-center gap-1 list-none m-0 p-0">
           {navItems.map((item) => (
             <li key={item.href}>
-              <a
-                href={item.href}
-                className={`nav-link relative text-[0.85rem] tracking-wider hover:text-[var(--white)] transition-colors duration-300 no-underline ${
-                  active === item.href.slice(1) ? "is-active text-[var(--white)]" : "text-[var(--lg)]"
-                }`}
-              >
-                {item.label}
+              <a href={item.href} className={`nav-tab no-underline ${active === item.href.slice(1) ? "is-active" : ""}`}>
+                <i className={`${item.icon} text-[0.6rem]`} /> {item.label}
               </a>
             </li>
           ))}
         </ul>
 
-        <a
-          href="https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="magnetic px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase border border-[var(--dark-border)] hover:border-[var(--purple)] bg-[rgba(255,255,255,0.02)] text-[var(--white)] transition-all duration-300 flex items-center gap-1.5 no-underline"
-        >
-          Resume <i className="fa-solid fa-arrow-up-right-from-square text-[0.65rem]"></i>
-        </a>
-      </div>
+        {/* Right: palette + lamp + resume + contact */}
+        <div className="hidden md:flex items-center gap-2">
+          <button
+            onClick={() => emit("wf:palette")}
+            className="nav-tab border border-[var(--ink)] bg-white"
+            aria-label="Open command menu (Ctrl or Cmd + K)"
+            title="Command menu (Ctrl/⌘ + K)"
+          >
+            <i className="fa-solid fa-magnifying-glass text-[0.6rem]" /> <kbd className="font-mono">⌘K</kbd>
+          </button>
+          <button
+            onClick={() => emit("wf:lamp")}
+            className="w-[30px] h-[30px] grid place-items-center rounded-full bg-[var(--yellow)] border border-[var(--ink)] hover:rotate-[-12deg] transition-transform"
+            aria-label="Toggle lamp mode (L)"
+            title="Lamp mode (L)"
+          >
+            <i className="fa-solid fa-lightbulb text-[0.7rem]" />
+          </button>
+          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="nav-tab no-underline border border-[var(--ink)]">
+            <i className="fa-solid fa-file-lines text-[0.6rem]" /> Resume
+          </a>
+          <a
+            href="#contact"
+            className={`nav-tab no-underline border border-[var(--ink)] ${active === "contact" ? "is-active" : "bg-white"}`}
+          >
+            <i className="fa-solid fa-envelope text-[0.6rem]" /> Contact
+          </a>
+        </div>
 
-      {/* Mobile hamburger */}
-      <button
-        className="md:hidden text-[var(--white)] text-xl"
-        onClick={() => setMobileOpen(!mobileOpen)}
-        aria-label="Toggle menu"
-      >
-        {mobileOpen ? "✕" : "☰"}
-      </button>
+        {/* Mobile hamburger */}
+        <button
+          className="md:hidden w-9 h-9 grid place-items-center border-[1.5px] border-[var(--ink)] rounded bg-[var(--yellow)] text-[var(--ink)]"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Toggle menu"
+        >
+          <i className={`fa-solid ${mobileOpen ? "fa-xmark" : "fa-bars"}`} />
+        </button>
+      </div>
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="absolute top-full left-0 right-0 bg-[rgba(5,5,5,0.95)] backdrop-blur-xl border-b border-[var(--dark-border)] md:hidden">
-          <ul className="flex flex-col py-4 list-none m-0 p-0">
-            {navItems.map((item) => (
+        <div className="md:hidden mx-4 mb-3 paper-card p-3">
+          <ul className="flex flex-col gap-1 list-none m-0 p-0">
+            {[...navItems, { label: "Contact", href: "#contact", icon: "fa-solid fa-envelope" }].map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block px-6 py-3 text-[var(--lg)] text-sm hover:text-[var(--white)] transition-colors duration-300 no-underline"
+                  className={`nav-tab w-full no-underline ${active === item.href.slice(1) ? "is-active" : ""}`}
                 >
-                  {item.label}
+                  <i className={`${item.icon} text-[0.6rem]`} /> {item.label}
                 </a>
               </li>
             ))}
-            <li className="border-t border-[var(--dark-border)] mt-2 pt-3 px-6 pb-2">
-              <a
-                href="https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileOpen(false)}
-                className="text-[var(--lg)] hover:text-white text-sm no-underline flex items-center gap-2 py-1"
-              >
-                <i className="fa-solid fa-code text-[var(--cyan)]"></i> Resume
+            <li>
+              <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)} className="nav-tab w-full no-underline">
+                <i className="fa-solid fa-file-lines text-[0.6rem]" /> Resume
               </a>
+            </li>
+            <li>
+              <button onClick={() => { setMobileOpen(false); emit("wf:lamp"); }} className="nav-tab w-full">
+                <i className="fa-solid fa-lightbulb text-[0.6rem]" /> Lamp mode
+              </button>
+            </li>
+            <li>
+              <button onClick={() => { setMobileOpen(false); emit("wf:tetris"); }} className="nav-tab w-full">
+                <i className="fa-solid fa-gamepad text-[0.6rem]" /> Play Block Drop
+              </button>
             </li>
           </ul>
         </div>

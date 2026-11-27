@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import GithubStats from "@/components/GithubStats";
 
 interface Project {
   name: string;
@@ -622,7 +623,17 @@ function useUAVViz(ref: React.RefObject<HTMLDivElement | null>) {
 }
 
 // ─── Project card component ───
-const ProjectCard = ({ project }: { project: Project }) => {
+type Theme = { bg: string; fg: string; sub: string; tab: string; tabFg: string; chip: string; chipBorder: string; shadow: string };
+
+const themes: Theme[] = [
+  { bg: "var(--paper-2)", fg: "var(--ink)", sub: "var(--ink-2)", tab: "var(--blue)", tabFg: "#fff", chip: "#fff", chipBorder: "rgba(0,0,0,0.18)", shadow: "var(--ink)" },
+  { bg: "var(--yellow)", fg: "var(--ink)", sub: "#3a3220", tab: "var(--ink)", tabFg: "var(--yellow)", chip: "rgba(255,255,255,0.55)", chipBorder: "rgba(0,0,0,0.25)", shadow: "var(--ink)" },
+  { bg: "#161616", fg: "#f4f1ea", sub: "#b9b5ab", tab: "var(--yellow)", tabFg: "var(--ink)", chip: "rgba(255,255,255,0.08)", chipBorder: "rgba(255,255,255,0.18)", shadow: "var(--blue)" },
+];
+
+const tapeFor = ["", "pink", "blue", "mint", "lilac", "striped"];
+
+const ProjectCard = ({ project, index, featured = false }: { project: Project; index: number; featured?: boolean }) => {
   const vizRef = useRef<HTMLDivElement>(null);
 
   if (project.vizType === "neural") useNeuralViz(vizRef);
@@ -634,95 +645,104 @@ const ProjectCard = ({ project }: { project: Project }) => {
   if (project.vizType === "crm") useCRMViz(vizRef);
   if (project.vizType === "uav") useUAVViz(vizRef);
 
-  const vizBg: Record<string, string> = {
-    neural: "rgba(6,182,212,0.04)",
-    bus: "rgba(139,92,246,0.04)",
-    ml: "rgba(236,72,153,0.04)",
-    compiler: "rgba(167,139,250,0.04)",
-    tetris: "rgba(236,72,153,0.04)",
-    emergency: "rgba(6,182,212,0.04)",
-    crm: "rgba(99,102,241,0.04)",
-    uav: "rgba(16,185,129,0.04)",
-  };
-
-  const vizBorder: Record<string, string> = {
-    neural: "rgba(6,182,212,0.1)",
-    bus: "rgba(139,92,246,0.1)",
-    ml: "rgba(236,72,153,0.1)",
-    compiler: "rgba(167,139,250,0.1)",
-    tetris: "rgba(236,72,153,0.1)",
-    emergency: "rgba(6,182,212,0.1)",
-    crm: "rgba(99,102,241,0.1)",
-    uav: "rgba(16,185,129,0.1)",
-  };
+  const t = themes[index % themes.length];
+  const num = String(index + 1).padStart(2, "0");
 
   return (
-    <div
-      className="project-card relative rounded-2xl p-8 border border-[var(--dark-border)] overflow-hidden cursor-default transition-all duration-300 hover:border-[rgba(139,92,246,0.4)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(139,92,246,0.15)]"
-      style={{ background: "var(--dark-card)" }}
+    <article
+      className={`project-card relative mt-7 border-[1.5px] border-[var(--ink)] rounded-[4px] rounded-tl-none flex flex-col ${featured ? "md:col-span-2" : ""}`}
+      style={{ background: t.bg, color: t.fg, boxShadow: `5px 5px 0 ${t.shadow}`, transition: "transform 0.3s, box-shadow 0.3s" }}
     >
-      {/* Top gradient bar */}
-      <div className="absolute top-0 left-0 right-0 h-0.5" style={{ background: project.topColor }} />
-
-
-
-      {/* Visualization */}
+      {/* Folder tab */}
       <div
-        ref={vizRef}
-        className="h-20 rounded-lg mb-6 overflow-hidden flex items-center justify-center"
-        style={{ background: vizBg[project.vizType], border: `1px solid ${vizBorder[project.vizType]}` }}
+        className="absolute -top-[29px] -left-[1.5px] flex items-center gap-2 px-3 h-[29px] border-[1.5px] border-b-0 border-[var(--ink)] rounded-t-[6px] mono-label"
+        style={{ background: t.tab, color: t.tabFg }}
       >
-
+        <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: t.tabFg }} />
+        Project {num}
+        {featured && <span className="ml-1 opacity-80">· latest</span>}
       </div>
 
-      <h3 className="text-xl font-display font-bold mb-2">{project.name}</h3>
-      <p className="text-[0.88rem] text-[var(--lg)] leading-relaxed mb-6">{project.desc}</p>
-      
-      {/* Links */}
-      <div className="flex gap-4 mb-6">
-        {project.githubUrl && (
-          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="text-[0.85rem] text-[var(--lg)] hover:text-white transition-colors flex items-center gap-2">
-            <i className="fa-brands fa-github text-[1.05rem]"></i> Code
-          </a>
-        )}
-        {project.liveDemoUrl && (
-          <a href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer" className="text-[0.85rem] text-[var(--cyan)] hover:text-[#22d3ee] transition-colors flex items-center gap-2">
-            <i className="fa-solid fa-arrow-up-right-from-square text-[0.9rem]"></i> Live Demo
-          </a>
-        )}
-      </div>
+      <div className={`p-5 md:p-6 flex-1 flex ${featured ? "flex-col md:flex-row gap-6" : "flex-col"}`}>
+        {/* "Screen" with the live mini-visualization, taped onto the card */}
+        <div className={`relative ${featured ? "md:w-[46%] shrink-0" : ""}`}>
+          <span className={`tape ${tapeFor[index % tapeFor.length]} -top-3 left-5 rotate-[-5deg]`} />
+          <div className={`screen flex items-center justify-center ${featured ? "h-36 md:h-full min-h-[150px]" : "h-28"}`}>
+            <div ref={vizRef} className="w-full flex items-center justify-center" />
+          </div>
+        </div>
 
-      <div className="flex flex-wrap gap-1.5 mt-auto">
-        {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className="px-3 py-1 rounded-md text-[0.72rem] text-[var(--lg)]"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid var(--dark-border)" }}
-          >
-            {tag}
-          </span>
-        ))}
+        <div className={`flex flex-col ${featured ? "flex-1 justify-center" : "mt-5 flex-1"}`}>
+          <span className="mono-label mb-2" style={{ color: t.sub }}>● {project.tags[0]}</span>
+          <h3 className={`font-pixel uppercase leading-[0.9] mb-3 ${featured ? "text-[2.8rem] md:text-[3.4rem]" : "text-[2.3rem]"}`}>
+            {project.name}
+          </h3>
+          <p className="text-[0.88rem] leading-relaxed mb-5" style={{ color: t.sub }}>{project.desc}</p>
+
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {project.tags.map((tag) => (
+              <span
+                key={tag}
+                className="font-mono text-[0.62rem] px-2 py-0.5 rounded-[2px]"
+                style={{ background: t.chip, border: `1px solid ${t.chipBorder}` }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-auto flex flex-wrap gap-5 pt-1">
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-label no-underline border-b-[1.5px] pb-0.5 hover:opacity-70 transition-opacity flex items-center gap-1.5"
+                style={{ color: t.fg, borderColor: t.fg }}
+              >
+                <i className="fa-brands fa-github text-[0.8rem]" /> View code ↗
+              </a>
+            )}
+            {project.liveDemoUrl && (
+              <a
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-label no-underline border-b-[1.5px] pb-0.5 hover:opacity-70 transition-opacity flex items-center gap-1.5"
+                style={{ color: t.fg, borderColor: t.fg }}
+              >
+                <i className="fa-solid fa-bolt text-[0.75rem]" /> Live demo ↗
+              </a>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </article>
   );
 };
 
 const ProjectsSection = () => {
   return (
     <section id="projects" className="section-padding">
-      <div className="text-[0.72rem] tracking-[0.3em] uppercase text-[var(--purple)] mb-4">Technical Work</div>
-      <h2 className="text-[clamp(2.2rem,4vw,3.5rem)] font-display font-bold tracking-tight leading-[1.1] mb-4">
-        Built with Intelligence
-      </h2>
-      <p className="text-[var(--lg)] text-base leading-relaxed max-w-[520px] mb-12">
-        Each project is an experiment in combining systems thinking with purposeful engineering.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+        <div>
+          <p className="code-comment mb-1">explore my work</p>
+          <h2 className="pixel-title">Featured Works</h2>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="sticker bg-[var(--green)] text-white rotate-[3deg]">
+            <i className="fa-solid fa-circle-check" /> all builds passing
+          </span>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {projects.map((p) => (
-          <ProjectCard key={p.name} project={p} />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-10">
+        {projects.map((p, i) => (
+          <ProjectCard key={p.name} project={p} index={i} featured={i === 0} />
         ))}
       </div>
+
+      <GithubStats />
     </section>
   );
 };

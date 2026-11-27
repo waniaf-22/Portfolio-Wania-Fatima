@@ -1,314 +1,68 @@
-import { useEffect, useRef, useState } from "react";
 import profileImg from "@/assets/wania-profile.jpg";
+import HeroTerminal from "@/components/HeroTerminal";
+import Drag from "@/components/Drag";
 
-const phrases = [
-  "Computer Science Student",
-  "AI Builder",
-  "Full-Stack Developer",
-  "ML Enthusiast",
-];
+/** Clean hero: name, one-line pitch, the interactive terminal, two actions. */
+const HeroSection = () => (
+  <section id="hero" className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-24 pb-16">
+    {/* One polaroid, off to the side (wide screens only) */}
+    <Drag as="figure" rotate={-6} delay={1} className="polaroid hidden xl:block absolute left-[7%] top-[30%] w-[160px] h-[195px] z-20">
+      <span className="tape -top-3 left-1/2 -translate-x-1/2 rotate-[-4deg]" />
+      <img src={profileImg} alt="Wania Fatima" draggable={false} />
+      <figcaption>that's me :)</figcaption>
+    </Drag>
 
-const marqueeChips = [
-  { icon: "✦", label: "AI Builder" },
-  { icon: "◎", label: "LLM Engineer" },
-  { icon: "⬡", label: "Full Stack" },
-  { icon: "⚡", label: "Prompt Engineering" },
-  { icon: "◈", label: "ML Research" },
-  { icon: "⊹", label: "Python" },
-  { icon: "△", label: "C / C++" },
-  { icon: "◌", label: "TypeScript" },
-  { icon: "✦", label: "REST APIs" },
-  { icon: "◎", label: "PostgreSQL" },
-  { icon: "⬡", label: "PyTorch" },
-  { icon: "⚡", label: "React / Next.js" },
-];
+    <div className="relative z-10 flex flex-col items-center text-center w-full max-w-[860px] px-6">
+      <p className="font-hand text-[1.3rem] text-[var(--ink-2)] fade-in d1 mb-4">hello, my name is</p>
 
-const HeroSection = () => {
-  const heroCanvasRef = useRef<HTMLCanvasElement>(null);
-  const [typedText, setTypedText] = useState("");
-  const auroraRef = useRef<HTMLDivElement>(null);
+      {/* Name inside a design-tool selection box */}
+      <div className="relative fade-in d2 mb-14">
+        <Drag rotate={-5} delay={0.6} className="sticker absolute -top-8 -left-4 md:-left-12 bg-[var(--mint)] z-10">
+          <i className="fa-solid fa-robot" /> AI Builder
+        </Drag>
+        <Drag rotate={4} delay={0.7} className="sticker absolute -bottom-11 -right-2 md:-right-10 bg-[var(--yellow)] z-10">
+          CS @ FAST NUCES
+        </Drag>
 
-  // ─── Mouse parallax: aurora drifts with the cursor, content counter-shifts slightly ───
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const onMove = (e: MouseEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const x = e.clientX / window.innerWidth - 0.5;
-        const y = e.clientY / window.innerHeight - 0.5;
-        if (auroraRef.current) auroraRef.current.style.transform = `translate3d(${x * 60}px, ${y * 60}px, 0)`;
-      });
-    };
-    document.addEventListener("mousemove", onMove);
-    return () => {
-      document.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // ─── Typing animation ───
-  useEffect(() => {
-    let pi = 0, ci = 0, deleting = false;
-    let timeout: number;
-
-    const type = () => {
-      const phrase = phrases[pi];
-      if (!deleting) {
-        setTypedText(phrase.slice(0, ci + 1));
-        ci++;
-        if (ci === phrase.length) {
-          deleting = true;
-          timeout = window.setTimeout(type, 2000);
-        } else {
-          timeout = window.setTimeout(type, 80);
-        }
-      } else {
-        setTypedText(phrase.slice(0, ci - 1));
-        ci--;
-        if (ci === 0) {
-          deleting = false;
-          pi = (pi + 1) % phrases.length;
-          timeout = window.setTimeout(type, 300);
-        } else {
-          timeout = window.setTimeout(type, 40);
-        }
-      }
-    };
-
-    timeout = window.setTimeout(type, 500);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  // ─── Particle canvas ───
-  useEffect(() => {
-    const canvas = heroCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let W: number, H: number, animId: number;
-    const mouse = { x: 0, y: 0 };
-
-    class Particle {
-      x: number; y: number; vx: number; vy: number;
-      r: number; alpha: number; color: string;
-      constructor() {
-        this.x = Math.random() * W;
-        this.y = Math.random() * H;
-        this.vx = (Math.random() - 0.5) * 0.3;
-        this.vy = (Math.random() - 0.5) * 0.3;
-        this.r = Math.random() * 1.5 + 0.3;
-        this.alpha = Math.random() * 0.6 + 0.1;
-        const rnd = Math.random();
-        this.color = rnd < 0.33 ? "#06b6d4" : rnd < 0.66 ? "#8b5cf6" : "#ec4899";
-      }
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        const dx = this.x - mouse.x, dy = this.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120) {
-          this.x += (dx / dist) * 0.5;
-          this.y += (dy / dist) * 0.5;
-        }
-        if (this.x < 0 || this.x > W) this.vx *= -1;
-        if (this.y < 0 || this.y > H) this.vy *= -1;
-      }
-      draw() {
-        ctx!.beginPath();
-        ctx!.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-        ctx!.fillStyle = this.color;
-        ctx!.globalAlpha = this.alpha;
-        ctx!.fill();
-        ctx!.globalAlpha = 1;
-      }
-    }
-
-    const particles: Particle[] = [];
-
-    const resize = () => {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    };
-
-    resize();
-    for (let i = 0; i < 120; i++) particles.push(new Particle());
-
-    const onMouseMove = (e: MouseEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
-    const onResize = () => resize();
-
-    document.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("resize", onResize);
-
-    const animate = () => {
-      ctx.clearRect(0, 0, W, H);
-      particles.forEach((p) => { p.update(); p.draw(); });
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 100) {
-            ctx.strokeStyle = `rgba(139,92,246,${0.08 * (1 - d / 100)})`;
-            ctx.lineWidth = 0.5;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-      animId = requestAnimationFrame(animate);
-    };
-
-    animate();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      document.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("resize", onResize);
-    };
-  }, []);
-
-  return (
-    <section id="hero" className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-10">
-      {/* Aurora background */}
-      <div ref={auroraRef} className="absolute inset-[-80px] overflow-hidden z-0 transition-transform duration-700 ease-out">
-        <div className="aurora-orb orb1" />
-        <div className="aurora-orb orb2" />
-        <div className="aurora-orb orb3" />
-      </div>
-
-      {/* Particle canvas */}
-      <canvas ref={heroCanvasRef} className="absolute inset-0 z-0" />
-
-      {/* Main content - Centered layout */}
-      <div className="relative z-10 flex flex-col items-center text-center max-w-[1000px] w-full px-6 md:px-12">
-
-        {/* Profile Picture with animated glow */}
-        <div className="mb-6 fade-in d1 relative group">
-          <div className="absolute inset-0 rounded-full blur-2xl bg-[var(--purple)] opacity-30 group-hover:opacity-60 transition-opacity duration-700"></div>
-          <div className="profile-ring" aria-hidden />
-          <div className="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-[rgba(255,255,255,0.1)] shadow-[0_0_50px_rgba(139,92,246,0.3)] relative z-10 bg-[var(--black)]">
-            <img src={profileImg} alt="Wania Fatima" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-          </div>
-        </div>
-
-        {/* Eyebrow */}
-        <p className="text-[0.75rem] md:text-[0.85rem] tracking-[0.4em] uppercase text-[var(--cyan)] mb-4 opacity-90 fade-in d2">
-          Portfolio
-
-        </p>
-
-        {/* Name */}
-        <div className="fade-in d3 mb-6">
-          <h1
-            aria-label="Wania Fatima"
-            className="hero-name text-[clamp(3.5rem,9vw,8rem)] font-display font-bold leading-[0.95] tracking-tighter"
-          >
-            <span aria-hidden className="text-[var(--white)] drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
-              {"Wania".split("").map((ch, i) => (
-                <span key={i} className="hero-letter" style={{ animationDelay: `${0.35 + i * 0.06}s` }}>{ch}</span>
-              ))}
-            </span>{" "}
-            <span aria-hidden className="hero-gradient-word">
-              {"Fatima".split("").map((ch, i) => (
-                <span key={i} className="hero-letter hero-letter-grad" style={{ animationDelay: `${0.7 + i * 0.06}s`, backgroundPosition: `${(i / 5) * 100}% 50%` }}>{ch}</span>
-              ))}
-            </span>
+        <div className="select-box">
+          <span className="h tl" /><span className="h tr" /><span className="h bl" /><span className="h br" />
+          <h1 className="font-pixel uppercase text-[clamp(3.6rem,11vw,8.5rem)] leading-[0.82] text-[var(--ink)] m-0">
+            Wania Fatima
           </h1>
-        </div>
-
-        {/* Typing text */}
-        <div className="h-[2.5rem] fade-in d4 mb-10">
-          <p className="text-[1.1rem] md:text-[1.4rem] font-medium text-[var(--lg)] tracking-wide">
-            {typedText}
-            <span className="typing-cursor" />
-          </p>
-        </div>
-
-        {/* Actions */}
-        <div className="flex flex-wrap justify-center gap-5 fade-in d5 relative">
-          <a
-            href="#projects"
-            className="magnetic hero-cta-primary px-8 py-3.5 rounded-full text-white text-[0.95rem] font-medium no-underline transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_40px_rgba(139,92,246,0.4)]"
-            style={{ background: "var(--grad1)" }}
-          >
-            Explore Work
-          </a>
-
-          <a
-            href="#contact"
-            className="magnetic px-8 py-3.5 rounded-full text-[var(--white)] text-[0.95rem] font-medium border border-[var(--dark-border)] no-underline transition-all duration-300 hover:border-[var(--cyan)] hover:bg-[rgba(6,182,212,0.05)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(6,182,212,0.2)] bg-[rgba(5,5,5,0.4)] backdrop-blur-md"
-          >
-            Let's Talk
-          </a>
-
-          <a
-            href="https://drive.google.com/file/d/1EDTXrWOniJ-aob4JU4o_SmXcXg_u6ufz/view?usp=drive_link"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="magnetic px-8 py-3.5 rounded-full text-[var(--white)] text-[0.95rem] font-medium border border-[var(--dark-border)] no-underline transition-all duration-300 hover:border-[var(--purple)] hover:bg-[rgba(139,92,246,0.05)] hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(139,92,246,0.2)] bg-[rgba(5,5,5,0.4)] backdrop-blur-md flex items-center gap-2"
-          >
-            Resume <i className="fa-solid fa-arrow-up-right-from-square text-[0.75rem]"></i>
-          </a>
+          <span className="dim">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7dffb0] mr-1.5 align-middle animate-pulse" />
+            open to opportunities
+          </span>
         </div>
       </div>
 
-      {/* Pill-chip Marquee at bottom */}
-      <div
-        className="absolute bottom-0 left-0 right-0 z-10 overflow-hidden"
-        style={{
-          background: "linear-gradient(to top, rgba(5,5,5,0.95) 0%, rgba(8,8,18,0.75) 100%)",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
-          padding: "10px 0",
-        }}
-      >
-        {/* Left fade */}
-        <div className="absolute left-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to right, rgba(5,5,5,0.95), transparent)" }} />
-        {/* Right fade */}
-        <div className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to left, rgba(5,5,5,0.95), transparent)" }} />
+      {/* Tagline */}
+      <h2 className="fade-in d3 text-[clamp(1.4rem,3vw,2.2rem)] font-semibold tracking-tight leading-[1.25] text-[var(--ink)] max-w-[600px] mb-8">
+        I build <span className="highlight">intelligent software</span> that actually <span className="squiggle">ships</span>.
+      </h2>
 
-        <div className="marquee-track flex items-center gap-3" style={{ width: "max-content" }}>
-          {[...marqueeChips, ...marqueeChips, ...marqueeChips].map((chip, i) => (
-            <div
-              key={i}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "6px 18px",
-                borderRadius: "999px",
-                border: "1px solid rgba(255,255,255,0.1)",
-                background: "rgba(255,255,255,0.04)",
-                backdropFilter: "blur(8px)",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              <span style={{ color: "rgba(255,255,255,0.35)", fontSize: "0.7rem" }}>{chip.icon}</span>
-              <span style={{
-                color: "rgba(255,255,255,0.55)",
-                fontSize: "0.75rem",
-                fontWeight: 500,
-                fontFamily: "var(--font-display)",
-                letterSpacing: "0.04em",
-              }}>
-                {chip.label}
-              </span>
-            </div>
-          ))}
-        </div>
+      {/* Interactive terminal */}
+      <div className="fade-in d4 w-full flex justify-center mb-9">
+        <HeroTerminal />
       </div>
 
-    </section>
-  );
-};
+      {/* CTAs */}
+      <div className="flex flex-wrap justify-center gap-4 fade-in d5">
+        <a href="#projects" className="btn-ink no-underline">
+          <span className="dot"><i className="fa-solid fa-table-cells-large text-[0.5rem] text-white" /></span>
+          See my work
+        </a>
+        <a href="#contact" className="btn-paper no-underline">
+          <i className="fa-solid fa-envelope" /> Contact me
+        </a>
+      </div>
+    </div>
+
+    {/* Scroll cue */}
+    <a href="#about" className="absolute bottom-6 left-1/2 -translate-x-1/2 font-hand text-[1.05rem] text-[var(--ink-3)] no-underline fade-in d6 float-slow">
+      scroll ↓
+    </a>
+  </section>
+);
 
 export default HeroSection;

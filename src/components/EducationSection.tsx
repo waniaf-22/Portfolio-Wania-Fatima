@@ -11,96 +11,81 @@ const courses = [
   "Object Oriented Programming",
 ];
 
-const EducationSection = () => {
-  return (
-    <section id="education" className="section-padding">
-      <div className="text-[0.72rem] tracking-[0.3em] uppercase text-[var(--purple)] mb-4">Education</div>
-      <h2 className="text-[clamp(2.2rem,4vw,3.5rem)] font-display font-bold tracking-tight leading-[1.1] mb-12">
-        Academic Foundation
-      </h2>
+const EducationSection = () => (
+  <section id="education" className="section-padding">
+    <p className="code-comment mb-1">where I learn</p>
+    <h2 className="pixel-title mb-10">School</h2>
 
-      <div
-        className="rounded-2xl p-6 md:p-10 border border-[var(--dark-border)] grid grid-cols-1 lg:grid-cols-[1.2fr_1.8fr] gap-10 items-stretch relative overflow-hidden group"
-        style={{ background: "var(--dark-card)" }}
-      >
-        {/* Decorative corner glow */}
-        <div
-          className="absolute -top-40 -left-40 w-80 h-80 rounded-full pointer-events-none opacity-20"
-          style={{ background: "radial-gradient(circle, var(--purple) 0%, transparent 70%)" }}
-        />
-
-        {/* Left Column: University Details & GPA */}
-        <div className="flex flex-col justify-between relative z-10">
-          <div>
-            <span className="text-[0.7rem] px-3 py-1 rounded-full font-medium"
-              style={{
-                background: "rgba(139,92,246,0.12)",
-                border: "1px solid rgba(139,92,246,0.25)",
-                color: "var(--purple)",
-              }}
-            >
-              Aug 2023 – Jun 2027 (Expected)
-            </span>
-
-            <h3 className="text-2xl font-display font-bold text-white mt-5 mb-2 leading-tight">
-              Bachelor of Science <br/>
-              <span style={{ background: "var(--grad2)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                Computer Science
-              </span>
-            </h3>
-            
-            <div className="text-[0.95rem] font-semibold text-white mb-1">FAST NUCES, Karachi</div>
-            <div className="text-[0.82rem] text-[var(--gray)] leading-relaxed mb-6">
-              National University of Computer and Emerging Sciences
-            </div>
-          </div>
-
-          {/* GPA Card */}
-          <div 
-            className="rounded-xl p-5 border border-[rgba(255,255,255,0.03)] flex items-center justify-between gap-4 mt-auto"
-            style={{ background: "rgba(255,255,255,0.02)" }}
-          >
-            <div>
-              <div className="text-[0.72rem] text-[var(--gray)] uppercase tracking-wider font-mono">Academic Standing</div>
-              <div className="text-sm font-semibold text-[var(--lg)] mt-1">Dean's List / Honours</div>
-            </div>
-            <div className="text-right">
-              <div
-                className="text-4xl font-bold leading-none font-display"
-                style={{ background: "var(--grad1)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", filter: "drop-shadow(0 0 10px rgba(139,92,246,0.3))" }}
-              >
-                3.31
-              </div>
-              <div className="text-[0.7rem] text-[var(--gray)] mt-1">Current CGPA</div>
-            </div>
-          </div>
+    <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 items-start">
+      {/* ID-card style degree card */}
+      <div className="relative paper-card overflow-hidden rotate-[-1deg]">
+        <div className="flex items-center justify-between px-5 py-3 bg-[var(--blue)] text-white border-b-[1.5px] border-[var(--ink)]">
+          <span className="mono-label">Student ID · CS</span>
+          <i className="fa-solid fa-graduation-cap" />
         </div>
+        <div className="p-6">
+          <span className="sticker bg-[var(--yellow)] rotate-[-2deg] mb-4">Aug 2023 – Jun 2027 (expected)</span>
+          <h3 className="font-pixel uppercase text-[2.6rem] leading-[0.9] mb-2">
+            BS Computer Science
+          </h3>
+          <div className="font-semibold text-[1rem]">FAST NUCES, Karachi</div>
+          <div className="text-[0.82rem] text-[var(--ink-3)] leading-relaxed mb-8">
+            National University of Computer and Emerging Sciences
+          </div>
 
-        {/* Right Column: Coursework Grid */}
-        <div className="rounded-xl p-6 border border-[rgba(255,255,255,0.03)] relative z-10 flex flex-col justify-between"
-          style={{ background: "rgba(5,5,5,0.2)" }}
-        >
-          <div>
-            <div className="text-[0.75rem] uppercase tracking-wider text-[var(--gray)] mb-4 font-semibold font-display">
-              Core Coursework & Specialized Learning
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="mono-label text-[var(--ink-3)]">Academic standing</div>
+              <div className="font-hand text-[1.4rem] leading-tight">Dean's List / Honours</div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {courses.map((c) => (
-                <div
-                  key={c}
-                  className="px-4 py-3 rounded-lg text-xs text-[var(--lg)] border border-[rgba(255,255,255,0.04)] hover:border-[rgba(139,92,246,0.3)] hover:text-white transition-all duration-300 hover:translate-x-1 cursor-default flex items-center"
-                  style={{ background: "rgba(255,255,255,0.01)" }}
-                >
-                  <i className="fa-solid fa-square-check text-[var(--purple)] mr-2.5 opacity-80"></i>
-                  {c}
-                </div>
-              ))}
+
+            {/* Ink stamp with the CGPA */}
+            <div
+              className="relative w-[118px] h-[118px] rounded-full grid place-items-center rotate-[-12deg] shrink-0"
+              style={{ border: "3px solid var(--red)", color: "var(--red)", boxShadow: "inset 0 0 0 4px var(--paper-2), inset 0 0 0 5.5px var(--red)" }}
+            >
+              <div className="text-center leading-none">
+                <div className="font-pixel text-[2.6rem]">3.31</div>
+                <div className="mono-label text-[0.52rem] mt-1">current cgpa</div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
-  );
-};
+
+      {/* Coursework checklist on lined paper */}
+      <div
+        className="relative sticky-note bg-[var(--paper-2)] border-[1.5px] border-[var(--ink)] rotate-[1deg] pt-8"
+        style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 35px, var(--rule) 35px, var(--rule) 36px)" }}
+      >
+        <span className="tape striped -top-3 left-10 rotate-[-4deg]" />
+        <span className="tape blue -top-3 right-10 rotate-[5deg]" />
+        <div className="flex items-baseline justify-between mb-3">
+          <span className="font-hand text-[1.6rem]">core coursework ✓</span>
+          <span className="mono-label text-[var(--ink-3)]">{courses.length} / {courses.length} done</span>
+        </div>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 list-none m-0 p-0">
+          {courses.map((c, i) => (
+            <li key={c} className="flex items-center gap-3 h-9 group">
+              <span className="relative w-4 h-4 border-[1.5px] border-[var(--ink)] rounded-[2px] bg-white shrink-0">
+                <svg viewBox="0 0 20 20" className="absolute -top-1.5 -left-0.5 w-6 h-6" aria-hidden>
+                  <path
+                    d="M3 10 L 8 15 L 18 2"
+                    fill="none"
+                    stroke={["var(--blue)", "var(--green)", "var(--pink)"][i % 3]}
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span className="text-[0.88rem] text-[var(--ink)] group-hover:translate-x-1 transition-transform">{c}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+);
 
 export default EducationSection;

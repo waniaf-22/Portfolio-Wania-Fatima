@@ -1,50 +1,64 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import profileImg from "@/assets/wania-profile.jpg";
+import aboutImg from "@/assets/about-photo.jpg";
 
 // ─── Formspree setup ──────────────────────────────────────────────────────
 // 1. Go to https://formspree.io → Sign up free
 // 2. Click "New Form" → enter waniaf59@gmail.com
 // 3. Copy the form ID from the URL (e.g. "xabc1234") and paste below
-const FORM_ID = "xkoalwko"; // ← replace this
+const FORM_ID: string = "xkoalwko"; // ← replace this
 
 const socialLinks = [
-  { icon: "⌥", label: "github.com/waniaf-22",           url: "https://github.com/waniaf-22" },
-  { icon: "in", label: "linkedin.com/in/wania-fatima1",  url: "https://www.linkedin.com/in/wania-fatima1" },
-  { icon: "@",  label: "waniaf59@gmail.com",              url: "mailto:waniaf59@gmail.com" },
+  { icon: "fa-brands fa-github", label: "GitHub", url: "https://github.com/waniaf-22", bg: "var(--lilac)" },
+  { icon: "fa-brands fa-linkedin-in", label: "LinkedIn", url: "https://www.linkedin.com/in/wania-fatima1", bg: "var(--sky)" },
+  { icon: "fa-solid fa-at", label: "Email", url: "mailto:waniaf59@gmail.com", bg: "var(--mint)" },
 ];
 
 type Status = "idle" | "sending" | "success" | "error";
 
+const fields = [
+  { key: "name", label: "what should I call you?", placeholder: "your name", type: "text" },
+  { key: "email", label: "where can I reply?", placeholder: "you@email.com", type: "email" },
+  { key: "message", label: "what's on your mind?", placeholder: "a project, a role, a bug you can't crack…", type: "textarea" },
+] as const;
+
+type FieldKey = (typeof fields)[number]["key"];
+
 const ContactSection = () => {
-  const formRef = useRef<HTMLFormElement>(null);
-  const [name, setName]       = useState("");
-  const [email, setEmail]     = useState("");
-  const [message, setMessage] = useState("");
-  const [status, setStatus]   = useState<Status>("idle");
-  const [error, setError]     = useState("");
+  const [values, setValues] = useState<Record<FieldKey, string>>({ name: "", email: "", message: "" });
+  const [step, setStep] = useState(0);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const current = fields[step];
+  const isLast = step === fields.length - 1;
 
-    // Validation
-    if (!name.trim())                      { setError("Please enter your name.");         return; }
-    if (!email.trim())                     { setError("Please enter your email.");        return; }
-    if (!/\S+@\S+\.\S+/.test(email))      { setError("Please enter a valid email.");     return; }
-    if (!message.trim())                   { setError("Please write a message.");         return; }
-    if (FORM_ID === "YOUR_FORM_ID")        { setError("Contact form not configured yet — email me directly at waniaf59@gmail.com."); return; }
+  const validate = (k: FieldKey): string => {
+    const v = values[k].trim();
+    if (k === "name" && !v) return "Please enter your name.";
+    if (k === "email" && !v) return "Please enter your email.";
+    if (k === "email" && !/\S+@\S+\.\S+/.test(v)) return "Please enter a valid email.";
+    if (k === "message" && !v) return "Please write a message.";
+    return "";
+  };
 
+  const send = async () => {
+    if (FORM_ID === "YOUR_FORM_ID") {
+      setError("Contact form not configured yet — email me directly at waniaf59@gmail.com.");
+      return;
+    }
     setError("");
     setStatus("sending");
-
     try {
       const res = await fetch(`https://formspree.io/f/${FORM_ID}`, {
         method: "POST",
-        headers: { "Accept": "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(values),
       });
-
       if (res.ok) {
         setStatus("success");
-        setName(""); setEmail(""); setMessage("");
+        setValues({ name: "", email: "", message: "" });
+        setStep(0);
       } else {
         const data = await res.json();
         setError(data?.errors?.[0]?.message ?? "Something went wrong. Please try again.");
@@ -56,159 +70,151 @@ const ContactSection = () => {
     }
   };
 
-
-  const inputStyle: React.CSSProperties = {
-    background: "rgba(255,255,255,0.04)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    color: "#f8f8ff",
-    width: "100%",
-    borderRadius: "10px",
-    padding: "12px 16px",
-    fontSize: "0.9rem",
-    fontFamily: "inherit",
-    outline: "none",
-    transition: "border-color 0.2s ease",
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const err = validate(current.key);
+    if (err) { setError(err); return; }
+    setError("");
+    if (isLast) send();
+    else setStep(step + 1);
   };
 
+  const inputClass =
+    "w-full bg-transparent border-0 border-b-[1.5px] border-dashed border-[var(--ink)] px-1 py-2 text-[1rem] text-[var(--ink)] placeholder:text-[rgba(0,0,0,0.35)] outline-none focus:border-solid focus:border-[var(--blue)]";
+
   return (
-    <section id="contact" className="section-padding">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
+    <section id="contact" className="section-padding relative">
+      {/* Side polaroids */}
+      <figure className="polaroid hidden lg:block absolute left-0 top-36 w-[160px] h-[195px] rotate-[-8deg]">
+        <span className="tape pink -top-3 left-1/2 -translate-x-1/2 rotate-[4deg]" />
+        <img src={aboutImg} alt="" />
+        <figcaption>usually coding</figcaption>
+      </figure>
+      <figure className="polaroid hidden lg:block absolute right-0 top-52 w-[160px] h-[195px] rotate-[7deg]">
+        <span className="tape blue -top-3 left-1/2 -translate-x-1/2 rotate-[-5deg]" />
+        <img src={profileImg} alt="" />
+        <figcaption>say hi!</figcaption>
+      </figure>
 
-        {/* Left */}
-        <div>
-          <div className="text-[0.72rem] tracking-[0.3em] uppercase text-[var(--purple)] mb-4">Get In Touch</div>
-          <h2 className="text-[clamp(2rem,3.5vw,3rem)] font-display font-bold tracking-tight mb-4">
-            Let's build something remarkable.
-          </h2>
-          <p className="text-[var(--lg)] text-[0.95rem] leading-[1.8] mb-8">
-            Whether you're hiring an AI engineer, a full-stack developer, or need help shipping an intelligent product — I'd love to talk.
-          </p>
-
-          <div className="flex flex-col gap-4">
-            {socialLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.url}
-                target={link.url.startsWith("mailto") ? undefined : "_blank"}
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 no-underline py-3 border-b border-[var(--dark-border)] transition-colors duration-300 hover:text-white"
-                style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.9rem" }}
-              >
-                <div
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-base flex-shrink-0"
-                  style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}
-                >
-                  {link.icon}
-                </div>
-                <span>{link.label}</span>
-              </a>
-            ))}
-          </div>
+      <div className="flex flex-col items-center text-center">
+        <p className="font-hand text-[1.3rem] text-[var(--ink-2)] mb-3">say hi</p>
+        <div className="select-box mb-12">
+          <span className="h tl" /><span className="h tr" /><span className="h bl" /><span className="h br" />
+          <h2 className="pixel-title m-0">Contact</h2>
+          <span className="dim">reply time ≈ fast</span>
         </div>
 
-        {/* Right — form */}
-        <div
-          className="rounded-2xl p-6 md:p-8 lg:mt-[150px]"
-          style={{ background: "rgba(12,12,22,0.85)", border: "1px solid rgba(255,255,255,0.07)", backdropFilter: "blur(20px)" }}
-        >
-          {/* Success state */}
+        {/* Sticky-note form, one question at a time */}
+        <div className="sticky-note w-full max-w-[440px] bg-[var(--yellow)] text-left rotate-[-1deg]">
+          <span className="tape lilac -top-3 left-1/2 -translate-x-1/2 rotate-[3deg]" />
+
+          {/* Smiley sticker */}
+          <span
+            className="absolute -top-6 -right-6 w-14 h-14 rounded-full bg-[var(--yellow)] border-[1.5px] border-[var(--ink)] grid place-items-center rotate-[12deg] wiggle"
+            style={{ boxShadow: "2px 2px 0 var(--ink)" }}
+            aria-hidden
+          >
+            <svg viewBox="0 0 40 40" className="w-9 h-9">
+              <circle cx="14" cy="16" r="2.5" fill="var(--ink)" />
+              <circle cx="26" cy="16" r="2.5" fill="var(--ink)" />
+              <path d="M12 24 Q 20 31 28 24" fill="none" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="10" cy="23" r="2.2" fill="var(--pink)" opacity="0.7" />
+              <circle cx="30" cy="23" r="2.2" fill="var(--pink)" opacity="0.7" />
+            </svg>
+          </span>
+
           {status === "success" ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center gap-4">
-              <div style={{
-                width: 56, height: 56, borderRadius: "50%",
-                background: "rgba(6,182,212,0.15)",
-                border: "1px solid rgba(6,182,212,0.4)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "1.5rem",
-              }}>✓</div>
-              <h3 className="font-display font-semibold text-lg text-white">Message Sent!</h3>
-              <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.88rem" }}>
-                Thanks! I'll get back to you soon.
-              </p>
-              <button
-                onClick={() => setStatus("idle")}
-                className="mt-2 px-5 py-2 rounded-full text-[0.8rem] font-medium transition-all duration-200"
-                style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }}
-              >
-                Send another
-              </button>
+            <div className="py-8 text-center">
+              <div className="font-pixel text-[2.6rem] leading-none mb-2">SENT!</div>
+              <p className="font-hand text-[1.2rem] mb-5">thanks — I read every message and will get back soon.</p>
+              <button onClick={() => setStatus("idle")} className="btn-paper">Send another</button>
             </div>
           ) : (
-            <form ref={formRef} onSubmit={handleSubmit} noValidate>
-              {/* Name */}
-              <div className="mb-5">
-                <label className="block text-[0.75rem] tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.45)" }}>
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  name="from_name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="What should I call you?"
-                  style={inputStyle}
-                  onFocus={(e) => { (e.target as HTMLInputElement).style.borderColor = "rgba(139,92,246,0.5)"; }}
-                  onBlur={(e)  => { (e.target as HTMLInputElement).style.borderColor = "rgba(255,255,255,0.1)"; }}
-                />
+            <form onSubmit={handleSubmit} noValidate>
+              <p className="mono-label text-[var(--ink-2)] mb-1">
+                got a project, a role, or just want to say hi? send it over.
+              </p>
+
+              {/* Progress pips */}
+              <div className="flex gap-1.5 my-4" aria-hidden>
+                {fields.map((f, i) => (
+                  <span
+                    key={f.key}
+                    className="h-1.5 flex-1 rounded-full border border-[var(--ink)] transition-colors duration-300"
+                    style={{ background: i <= step ? "var(--ink)" : "transparent" }}
+                  />
+                ))}
               </div>
 
-              {/* Email */}
-              <div className="mb-5">
-                <label className="block text-[0.75rem] tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.45)" }}>
-                  Email
-                </label>
-                <input
-                  type="email"
-                  name="from_email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  style={inputStyle}
-                  onFocus={(e) => { (e.target as HTMLInputElement).style.borderColor = "rgba(139,92,246,0.5)"; }}
-                  onBlur={(e)  => { (e.target as HTMLInputElement).style.borderColor = "rgba(255,255,255,0.1)"; }}
-                />
-              </div>
-
-              {/* Message */}
-              <div className="mb-6">
-                <label className="block text-[0.75rem] tracking-wider mb-2" style={{ color: "rgba(255,255,255,0.45)" }}>
-                  Message
-                </label>
+              <label htmlFor={`contact-${current.key}`} className="block font-hand text-[1.4rem] mb-1">
+                {current.label}
+              </label>
+              {current.type === "textarea" ? (
                 <textarea
-                  name="message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell me about the opportunity, project, or collaboration you have in mind..."
-                  rows={5}
-                  style={{ ...inputStyle, resize: "vertical", minHeight: "120px" }}
-                  onFocus={(e) => { (e.target as HTMLTextAreaElement).style.borderColor = "rgba(139,92,246,0.5)"; }}
-                  onBlur={(e)  => { (e.target as HTMLTextAreaElement).style.borderColor = "rgba(255,255,255,0.1)"; }}
+                  id="contact-message"
+                  autoFocus={step > 0}
+                  rows={4}
+                  value={values.message}
+                  onChange={(e) => setValues({ ...values, message: e.target.value })}
+                  placeholder={current.placeholder}
+                  className={`${inputClass} resize-none`}
                 />
-              </div>
+              ) : (
+                <input
+                  id={`contact-${current.key}`}
+                  autoFocus={step > 0}
+                  type={current.type}
+                  value={values[current.key]}
+                  onChange={(e) => setValues({ ...values, [current.key]: e.target.value })}
+                  placeholder={current.placeholder}
+                  className={inputClass}
+                />
+              )}
 
-              {/* Validation / API error */}
               {(error || status === "error") && (
-                <p className="mb-4 text-[0.8rem] px-3 py-2 rounded-lg"
-                  style={{ color: "#f87171", background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)" }}>
-                  {error || "Something went wrong. Please try again or email me directly."}
+                <p className="mt-3 text-[0.8rem] font-medium text-[#b42318]">
+                  ✗ {error || "Something went wrong. Please try again or email me directly."}
                 </p>
               )}
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className="w-full py-3.5 rounded-lg text-white text-[0.95rem] font-semibold border-none cursor-pointer transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:translate-y-0"
-                style={{
-                  background: status === "sending" ? "rgba(139,92,246,0.4)" : "var(--grad1)",
-                  boxShadow: status !== "sending" ? "0 4px 24px rgba(139,92,246,0.3)" : "none",
-                  fontFamily: "var(--font-display)",
-                }}
-              >
-                {status === "sending" ? "Sending…" : "Send Message ✦"}
-              </button>
+              <div className="flex items-center justify-between mt-6">
+                {step > 0 ? (
+                  <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="mono-label underline underline-offset-4">
+                    ← back
+                  </button>
+                ) : <span />}
+                <button type="submit" disabled={status === "sending"} className="btn-ink disabled:opacity-60">
+                  {status === "sending" ? "Sending…" : isLast ? "Send it ✦" : `Next (${step + 1}/${fields.length})`}
+                </button>
+              </div>
             </form>
           )}
+        </div>
+
+        {/* Links */}
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <p className="font-hand text-[1.2rem] text-[var(--ink-2)]">
+            ⤷ or find me here — open to new work and good problems
+          </p>
+          <div className="flex gap-5">
+            {socialLinks.map((l) => (
+              <a
+                key={l.label}
+                href={l.url}
+                target={l.url.startsWith("mailto") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                className="group flex flex-col items-center gap-1.5 no-underline text-[var(--ink)]"
+              >
+                <span
+                  className="w-12 h-12 grid place-items-center border-[1.5px] border-[var(--ink)] rounded-[4px] text-[1.1rem] transition-transform duration-200 group-hover:-translate-y-1 group-hover:rotate-[-6deg]"
+                  style={{ background: l.bg, boxShadow: "2px 2px 0 var(--ink)" }}
+                >
+                  <i className={l.icon} />
+                </span>
+                <span className="mono-label">{l.label}</span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </section>
