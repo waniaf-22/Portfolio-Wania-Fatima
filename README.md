@@ -1,10 +1,30 @@
 # Wania Fatima — Portfolio
 
-A "developer's notebook" portfolio: lined paper, pixel headings, sticky notes, a hanging ID badge,
-clipboard case files for projects, an interactive terminal, a stop-motion flipbook and a
-"midnight notebook" dark mode.
+My personal portfolio, designed like a developer's notebook.
 
-Live: https://portfolio-wania-fatima.vercel.app
+**Live:** https://portfolio-wania-fatima.vercel.app
+
+## The idea
+
+Every developer has a notebook full of sketches, sticky notes and half-finished ideas. I wanted my portfolio to feel like opening mine, so instead of a template it's built from lined paper, pixel headings, washi tape and handwritten notes.
+
+A few things to try:
+
+- Grab and swing the student ID badge
+- Open a project to read it as a case file on a clipboard
+- Click the terminal and type `help`
+- Press `Ctrl/⌘ + K` to jump anywhere
+- Switch to the "midnight notebook" dark mode
+
+## Stack
+
+| Area | Tools |
+| --- | --- |
+| Framework | React, TypeScript, Vite |
+| Styling | Tailwind CSS, custom CSS |
+| Animation | Framer Motion |
+| UI pieces | Radix UI, cmdk |
+| Hosting | Vercel |
 
 ## Run locally
 
@@ -12,18 +32,3 @@ Live: https://portfolio-wania-fatima.vercel.app
 npm install
 npm run dev
 ```
-
-## Adding content
-
-Most extra sections stay hidden until they have content, so the live site never shows empty boxes.
-
-| What | Where | Shows up |
-| --- | --- | --- |
-| Project screenshots, "tricky part", "what I learned" | `src/components/ProjectsSection.tsx` (optional fields on each project, see the comment on `interface Project`) | inside that project's case file |
-| Wins (hackathons, certificates, awards) | `src/content/wins.ts` | "Wins" section after School |
-| Quotes from teammates / professors | `src/content/quotes.ts` | "Notes from people" section |
-| Dev log posts | `src/content/devlog.ts` | `/log` page + "Log" tab in the navbar |
-
-## Analytics
-
-Uses Vercel Web Analytics (no cookies). Enable it once in Vercel → Project → **Analytics**.
