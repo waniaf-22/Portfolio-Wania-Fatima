@@ -2,6 +2,29 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { emit, RESUME_URL } from "@/lib/events";
 import { posts } from "@/content/devlog";
+import { currentTheme, toggleTheme, watchSystemTheme, type Theme } from "@/lib/theme";
+
+/** Moon / sun switch for the midnight-notebook theme */
+const ThemeToggle = ({ className = "" }: { className?: string }) => {
+  const [theme, setTheme] = useState<Theme>(() => currentTheme());
+  useEffect(() => {
+    const onChange = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
+    window.addEventListener("wf:theme-changed", onChange);
+    const stop = watchSystemTheme();
+    return () => { window.removeEventListener("wf:theme-changed", onChange); stop(); };
+  }, []);
+  const dark = theme === "dark";
+  return (
+    <button
+      onClick={toggleTheme}
+      className={`w-[30px] h-[30px] grid place-items-center rounded-full border border-[var(--ink)] transition-transform hover:rotate-[20deg] ${dark ? "bg-[var(--lilac)]" : "bg-[var(--surface)]"} ${className}`}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Light mode" : "Dark mode"}
+    >
+      <i className={`fa-solid ${dark ? "fa-sun" : "fa-moon"} text-[0.7rem]`} />
+    </button>
+  );
+};
 
 const navItems = [
   { label: "Home", href: "#hero", icon: "fa-solid fa-star" },
@@ -37,7 +60,7 @@ const Navbar = () => {
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
-        scrolled ? "bg-[rgba(251,250,246,0.92)] backdrop-blur-md border-b border-[rgba(0,0,0,0.1)]" : "bg-transparent"
+        scrolled ? "bg-[var(--nav-bg)] backdrop-blur-md border-b border-[var(--line)]" : "bg-transparent"
       }`}
     >
       <div className="max-w-[1200px] mx-auto flex items-center justify-between px-4 md:px-8 py-3">
@@ -66,36 +89,31 @@ const Navbar = () => {
           )}
         </ul>
 
-        {/* Right: palette + lamp + resume + contact */}
+        {/* Right: palette + theme + resume + contact */}
         <div className="hidden md:flex items-center gap-2">
           <button
             onClick={() => emit("wf:palette")}
-            className="nav-tab border border-[var(--ink)] bg-white"
+            className="nav-tab border border-[var(--ink)] bg-[var(--surface)]"
             aria-label="Open command menu (Ctrl or Cmd + K)"
             title="Command menu (Ctrl/⌘ + K)"
           >
             <i className="fa-solid fa-magnifying-glass text-[0.6rem]" /> <kbd className="font-mono">⌘K</kbd>
           </button>
-          <button
-            onClick={() => emit("wf:lamp")}
-            className="w-[30px] h-[30px] grid place-items-center rounded-full bg-[var(--yellow)] border border-[var(--ink)] hover:rotate-[-12deg] transition-transform"
-            aria-label="Toggle lamp mode (L)"
-            title="Lamp mode (L)"
-          >
-            <i className="fa-solid fa-lightbulb text-[0.7rem]" />
-          </button>
+          <ThemeToggle />
           <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="nav-tab no-underline border border-[var(--ink)]">
             <i className="fa-solid fa-file-lines text-[0.6rem]" /> Resume
           </a>
           <a
             href="#contact"
-            className={`nav-tab no-underline border border-[var(--ink)] ${active === "contact" ? "is-active" : "bg-white"}`}
+            className={`nav-tab no-underline border border-[var(--ink)] ${active === "contact" ? "is-active" : "bg-[var(--surface)]"}`}
           >
             <i className="fa-solid fa-envelope text-[0.6rem]" /> Contact
           </a>
         </div>
 
-        {/* Mobile hamburger */}
+        {/* Mobile: theme toggle + hamburger */}
+        <div className="md:hidden flex items-center gap-2">
+        <ThemeToggle className="!w-9 !h-9" />
         <button
           className="md:hidden w-9 h-9 grid place-items-center border-[1.5px] border-[var(--ink)] rounded bg-[var(--yellow)] text-[var(--ink)]"
           onClick={() => setMobileOpen(!mobileOpen)}
@@ -103,6 +121,7 @@ const Navbar = () => {
         >
           <i className={`fa-solid ${mobileOpen ? "fa-xmark" : "fa-bars"}`} />
         </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -124,16 +143,6 @@ const Navbar = () => {
               <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)} className="nav-tab w-full no-underline">
                 <i className="fa-solid fa-file-lines text-[0.6rem]" /> Resume
               </a>
-            </li>
-            <li>
-              <button onClick={() => { setMobileOpen(false); emit("wf:lamp"); }} className="nav-tab w-full">
-                <i className="fa-solid fa-lightbulb text-[0.6rem]" /> Lamp mode
-              </button>
-            </li>
-            <li>
-              <button onClick={() => { setMobileOpen(false); emit("wf:tetris"); }} className="nav-tab w-full">
-                <i className="fa-solid fa-gamepad text-[0.6rem]" /> Play Block Drop
-              </button>
             </li>
           </ul>
         </div>

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import GithubStats from "@/components/GithubStats";
-import { supabaseEnabled, fetchRatings, addRating, type RatingSummary } from "@/lib/supabase";
 
 interface Project {
   name: string;
@@ -665,14 +664,14 @@ function useUAVViz(ref: React.RefObject<HTMLDivElement | null>) {
 type Theme = { bg: string; fg: string; sub: string; tab: string; tabFg: string; chip: string; chipBorder: string; shadow: string };
 
 const themes: Theme[] = [
-  { bg: "var(--paper-2)", fg: "var(--ink)", sub: "var(--ink-2)", tab: "var(--blue)", tabFg: "#fff", chip: "#fff", chipBorder: "rgba(0,0,0,0.18)", shadow: "var(--ink)" },
-  { bg: "var(--yellow)", fg: "var(--ink)", sub: "#3a3220", tab: "var(--ink)", tabFg: "var(--yellow)", chip: "rgba(255,255,255,0.55)", chipBorder: "rgba(0,0,0,0.25)", shadow: "var(--ink)" },
+  { bg: "var(--paper-2)", fg: "var(--ink)", sub: "var(--ink-2)", tab: "var(--blue)", tabFg: "#fff", chip: "var(--surface)", chipBorder: "var(--line)", shadow: "var(--ink)" },
+  { bg: "var(--yellow)", fg: "var(--ink)", sub: "var(--ink-2)", tab: "var(--ink)", tabFg: "var(--yellow)", chip: "var(--chip-on-color)", chipBorder: "var(--line)", shadow: "var(--ink)" },
   { bg: "#161616", fg: "#f4f1ea", sub: "#b9b5ab", tab: "var(--yellow)", tabFg: "var(--ink)", chip: "rgba(255,255,255,0.08)", chipBorder: "rgba(255,255,255,0.18)", shadow: "var(--blue)" },
 ];
 
 const tapeFor = ["", "pink", "blue", "mint", "lilac", "striped"];
 
-const ProjectCard = ({ project, index, featured = false, onOpen, rating }: { project: Project; index: number; featured?: boolean; onOpen: () => void; rating?: RatingSummary }) => {
+const ProjectCard = ({ project, index, featured = false, onOpen }: { project: Project; index: number; featured?: boolean; onOpen: () => void }) => {
   const vizRef = useRef<HTMLDivElement>(null);
 
   if (project.vizType === "neural") useNeuralViz(vizRef);
@@ -701,15 +700,6 @@ const ProjectCard = ({ project, index, featured = false, onOpen, rating }: { pro
         Project {num}
         {featured && <span className="ml-1 opacity-80">· latest</span>}
       </div>
-
-      {rating && rating.votes > 0 && (
-        <span
-          className="absolute -top-[27px] right-2 mono-label bg-white text-[var(--ink)] border-[1.5px] border-[var(--ink)] rounded-[3px] px-2 py-0.5"
-          title={`${rating.votes} vote${rating.votes === 1 ? "" : "s"}`}
-        >
-          ★ {rating.average.toFixed(1)} <span className="opacity-60">({rating.votes})</span>
-        </span>
-      )}
 
       <div className={`p-5 md:p-6 flex-1 flex ${featured ? "flex-col md:flex-row gap-6" : "flex-col"}`}>
         {/* "Screen" with the live mini-visualization, taped onto the card */}
@@ -798,67 +788,6 @@ const VizScreen = ({ vizType }: { vizType: Project["vizType"] }) => {
   );
 };
 
-// ─── Star rating (only when Supabase is configured) ───
-type Ratings = Record<string, RatingSummary>;
-
-const RateStars = ({ project, summary, onRated }: { project: string; summary?: RatingSummary; onRated: (stars: number) => void }) => {
-  const key = `wf-rated-${project}`;
-  const [mine, setMine] = useState<number>(() => Number(localStorage.getItem(key) || 0));
-  const [hover, setHover] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState(false);
-
-  useEffect(() => { setMine(Number(localStorage.getItem(key) || 0)); setHover(0); setErr(false); }, [key]);
-
-  if (!supabaseEnabled) return null;
-
-  const rate = async (stars: number) => {
-    if (mine || busy) return;
-    setBusy(true);
-    try {
-      await addRating(project, stars);
-      localStorage.setItem(key, String(stars));
-      setMine(stars);
-      onRated(stars);
-    } catch {
-      setErr(true);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const shown = hover || mine;
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-6 py-3 border-y border-dashed border-[rgba(0,0,0,0.2)]">
-      <span className="font-hand text-[1.25rem]">{mine ? "thanks for rating!" : "rate this project"}</span>
-      <div className="flex gap-1" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label={`Rate ${project}`}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={mine === n}
-            aria-label={`${n} star${n > 1 ? "s" : ""}`}
-            disabled={!!mine || busy}
-            onMouseEnter={() => !mine && setHover(n)}
-            onClick={() => rate(n)}
-            className="text-[1.5rem] leading-none transition-transform enabled:hover:scale-125 disabled:cursor-default"
-            style={{ color: n <= shown ? "var(--yellow)" : "rgba(0,0,0,0.18)", WebkitTextStroke: "1px var(--ink)" }}
-          >
-            ★
-          </button>
-        ))}
-      </div>
-      {summary && summary.votes > 0 && (
-        <span className="font-mono text-[0.68rem] text-[var(--ink-3)]">
-          avg {summary.average.toFixed(1)} · {summary.votes} vote{summary.votes === 1 ? "" : "s"}
-        </span>
-      )}
-      {err && <span className="text-[0.75rem] text-[#b42318]">couldn't save — try again later</span>}
-    </div>
-  );
-};
-
 // ─── Clipboard "case file" viewer: one project per sheet, flip through like real paper ───
 const Clip = () => (
   <svg viewBox="0 0 120 56" className="absolute left-1/2 -translate-x-1/2 -top-7 w-[150px] h-[70px] z-20 drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)]" aria-hidden>
@@ -869,7 +798,7 @@ const Clip = () => (
   </svg>
 );
 
-const ClipboardViewer = ({ start, onClose, ratings, onRated }: { start: number; onClose: () => void; ratings: Ratings; onRated: (project: string, stars: number) => void }) => {
+const ClipboardViewer = ({ start, onClose }: { start: number; onClose: () => void }) => {
   const [[idx, dir], setPage] = useState<[number, number]>([start, 0]);
   const p = projects[idx];
   const total = projects.length;
@@ -926,7 +855,7 @@ const ClipboardViewer = ({ start, onClose, ratings, onRated }: { start: number; 
                 exit="exit"
                 transition={{ duration: 0.38, ease: [0.45, 0, 0.2, 1] }}
                 style={{ transformOrigin: "50% 0%" }}
-                className="relative bg-[var(--paper-2)] rounded-[3px] border border-[rgba(0,0,0,0.2)] px-5 md:px-7 pt-6 pb-6 max-h-[72vh] overflow-y-auto"
+                className="relative bg-[var(--paper-2)] rounded-[3px] border border-[var(--line)] px-5 md:px-7 pt-6 pb-6 max-h-[72vh] overflow-y-auto"
               >
                 <div className="absolute inset-0 pointer-events-none opacity-70"
                   style={{ backgroundImage: "repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px)" }} />
@@ -990,8 +919,6 @@ const ClipboardViewer = ({ start, onClose, ratings, onRated }: { start: number; 
                     ))}
                   </ul>
 
-                  <RateStars project={p.name} summary={ratings[p.name]} onRated={(stars) => onRated(p.name, stars)} />
-
                   <div className="flex flex-wrap gap-3">
                     {p.githubUrl && (
                       <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-ink no-underline">
@@ -1037,22 +964,6 @@ const ClipboardViewer = ({ start, onClose, ratings, onRated }: { start: number; 
 
 const ProjectsSection = () => {
   const [open, setOpen] = useState<number | null>(null);
-  const [ratings, setRatings] = useState<Ratings>({});
-
-  useEffect(() => {
-    if (!supabaseEnabled) return;
-    fetchRatings()
-      .then((rows) => setRatings(Object.fromEntries(rows.map((r) => [r.project, r]))))
-      .catch(() => {});
-  }, []);
-
-  const onRated = (project: string, stars: number) =>
-    setRatings((prev) => {
-      const cur = prev[project] ?? { project, average: 0, votes: 0 };
-      const votes = cur.votes + 1;
-      return { ...prev, [project]: { project, votes, average: (cur.average * cur.votes + stars) / votes } };
-    });
-
   return (
     <section id="projects" className="section-padding">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
@@ -1070,7 +981,7 @@ const ProjectsSection = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-10">
         {projects.map((p, i) => (
-          <ProjectCard key={p.name} project={p} index={i} featured={i === 0} onOpen={() => setOpen(i)} rating={ratings[p.name]} />
+          <ProjectCard key={p.name} project={p} index={i} featured={i === 0} onOpen={() => setOpen(i)} />
         ))}
       </div>
 
@@ -1078,7 +989,7 @@ const ProjectsSection = () => {
 
       {/* Portal: the section sits inside a transformed reveal wrapper, which would trap position:fixed */}
       {createPortal(
-        <AnimatePresence>{open !== null && <ClipboardViewer start={open} onClose={() => setOpen(null)} ratings={ratings} onRated={onRated} />}</AnimatePresence>,
+        <AnimatePresence>{open !== null && <ClipboardViewer start={open} onClose={() => setOpen(null)} />}</AnimatePresence>,
         document.body,
       )}
     </section>

@@ -70,7 +70,7 @@ const EducationSection = () => (
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 list-none m-0 p-0">
           {courses.map((c, i) => (
             <li key={c} className="flex items-center gap-3 h-9 group">
-              <span className="relative w-4 h-4 border-[1.5px] border-[var(--ink)] rounded-[2px] bg-white shrink-0">
+              <span className="relative w-4 h-4 border-[1.5px] border-[var(--ink)] rounded-[2px] bg-[var(--surface)] shrink-0">
                 <svg viewBox="0 0 20 20" className="absolute -top-1.5 -left-0.5 w-6 h-6" aria-hidden>
                   <path
                     d="M3 10 L 8 15 L 18 2"

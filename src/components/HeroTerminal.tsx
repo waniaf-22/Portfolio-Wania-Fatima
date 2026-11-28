@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { emit, RESUME_URL, GITHUB_USER, LINKEDIN_URL, EMAIL } from "@/lib/events";
+import { RESUME_URL, GITHUB_USER, LINKEDIN_URL, EMAIL } from "@/lib/events";
+import { setTheme, toggleTheme, currentTheme } from "@/lib/theme";
 
 const phrases = ["cs student @ FAST NUCES", "ai builder", "full-stack developer", "ml enthusiast"];
 
@@ -74,7 +75,7 @@ const HeroTerminal = () => {
               ["whoami", "who's typing"], ["about", "jump to my story"], ["skills", "what I'm good at"],
               ["stack", "tools I use"], ["projects", "list my projects"], ["open <n>", "jump to project n"],
               ["school", "education"], ["contact", "say hi"], ["resume", "open my resume"],
-              ["github", "my github"], ["lamp", "toggle lamp mode"], ["tetris", "👀"], ["clear", "clean the screen"],
+              ["github", "my github"], ["dark / light", "switch theme"], ["clear", "clean the screen"],
             ].map(([c, d]) => (
               <span key={c} className="contents"><C>{c}</C><span className="text-[#9a9a9a]">{d}</span></span>
             ))}
@@ -125,13 +126,15 @@ const HeroTerminal = () => {
       case "linkedin":
         window.open(LINKEDIN_URL, "_blank", "noopener");
         return "→ opening linkedin…";
-      case "lamp":
-        emit("wf:lamp");
-        return "*click* 💡";
-      case "tetris":
-      case "play":
-        emit("wf:tetris");
-        return "loading secret cartridge…";
+      case "dark":
+        setTheme("dark");
+        return "🌙 midnight notebook on.";
+      case "light":
+        setTheme("light");
+        return "☀️ lights back on.";
+      case "theme":
+        toggleTheme();
+        return `switched to ${currentTheme()} mode.`;
       case "sudo":
         return "nice try. this incident will be reported. 🚨";
       case "hello":

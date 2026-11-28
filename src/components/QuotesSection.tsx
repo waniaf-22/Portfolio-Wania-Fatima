@@ -22,7 +22,7 @@ const QuotesSection = () => {
             <div className="font-pixel text-[3rem] leading-[0.5] mb-2 text-[var(--ink-3)]">“</div>
             <blockquote className="font-hand text-[1.3rem] leading-snug m-0">{q.text}</blockquote>
             <figcaption className="mt-4 flex items-center gap-2">
-              <span className="w-7 h-7 rounded-full grid place-items-center bg-[var(--ink)] text-white font-pixel text-[1rem]">
+              <span className="w-7 h-7 rounded-full grid place-items-center bg-[var(--ink)] text-[var(--on-ink)] font-pixel text-[1rem]">
                 {q.name.charAt(0)}
               </span>
               <span>

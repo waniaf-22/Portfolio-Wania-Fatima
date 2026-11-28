@@ -7,6 +7,21 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#f3f0e8" />
+    <!-- The site has its own dark theme, so phones should not auto-darken it -->
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved / system theme before first paint (no white flash at night)
+      (function () {
+        try {
+          var t = localStorage.getItem("wf-theme");
+          if (t !== "light" && t !== "dark") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          if (t === "dark") {
+            document.documentElement.classList.add("dark");
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#13141b");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Wania Fatima — AI & Software Engineer</title>
     <meta name="description" content="Portfolio of Wania Fatima — CS student and AI builder engineering intelligent, full-stack products." />
     <meta name="author" content="Wania Fatima" />

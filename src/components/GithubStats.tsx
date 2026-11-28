@@ -89,7 +89,7 @@ const GithubStats = () => {
             data && data.stars > 0 ? ["stars", data.stars] : ["languages", data?.langs.length],
             ["followers", data?.followers],
           ].map(([k, v]) => (
-            <div key={k as string} className="border-[1.5px] border-[var(--ink)] rounded-[3px] bg-white px-3 py-2">
+            <div key={k as string} className="border-[1.5px] border-[var(--ink)] rounded-[3px] bg-[var(--surface)] px-3 py-2">
               <div className="font-pixel text-[2.2rem] leading-none">{v ?? "··"}</div>
               <div className="mono-label text-[var(--ink-3)]">{k}</div>
             </div>
@@ -97,7 +97,7 @@ const GithubStats = () => {
         </div>
 
         <div className="mono-label text-[var(--ink-3)] mb-2">languages across my repos</div>
-        <div className="flex h-4 border-[1.5px] border-[var(--ink)] rounded-[3px] overflow-hidden mb-3 bg-white">
+        <div className="flex h-4 border-[1.5px] border-[var(--ink)] rounded-[3px] overflow-hidden mb-3 bg-[var(--surface)]">
           {data?.langs.map(([l, c]) => (
             <span key={l} title={l} style={{ width: `${(c / total) * 100}%`, background: LANG_COLORS[l] ?? "var(--mint)" }} className="border-r border-[var(--ink)] last:border-r-0" />
           ))}

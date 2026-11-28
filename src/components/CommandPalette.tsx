@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Command } from "cmdk";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { emit, on, RESUME_URL, GITHUB_USER, LINKEDIN_URL, EMAIL } from "@/lib/events";
+import { on, RESUME_URL, GITHUB_USER, LINKEDIN_URL, EMAIL } from "@/lib/events";
+import { toggleTheme } from "@/lib/theme";
 
 type Item = { label: string; icon: string; hint?: string; keywords?: string[]; run: () => void };
 
@@ -59,10 +60,9 @@ const CommandPalette = () => {
       ],
     },
     {
-      heading: "Fun",
+      heading: "Settings",
       items: [
-        { label: "Toggle lamp mode", icon: "fa-solid fa-lightbulb", hint: "L", run: () => emit("wf:lamp"), keywords: ["dark", "lights"] },
-        { label: "Play Block Drop", icon: "fa-solid fa-gamepad", hint: "↑↑↓↓←→←→BA", run: () => emit("wf:tetris"), keywords: ["tetris", "game"] },
+        { label: "Toggle dark mode", icon: "fa-solid fa-moon", run: toggleTheme, keywords: ["night", "theme", "light"] },
       ],
     },
   ];
@@ -82,10 +82,10 @@ const CommandPalette = () => {
           <i className="fa-solid fa-magnifying-glass text-[0.85rem]" />
           <Command.Input
             autoFocus
-            placeholder="where to? type a section, link, or 'tetris'…"
-            className="flex-1 h-12 bg-transparent outline-none border-0 font-mono text-[0.85rem] text-[var(--ink)] placeholder:text-[rgba(0,0,0,0.45)]"
+            placeholder="where to? type a section or a link…"
+            className="flex-1 h-12 bg-transparent outline-none border-0 font-mono text-[0.85rem] text-[var(--ink)] placeholder:text-[var(--placeholder)]"
           />
-          <kbd className="mono-label border border-[var(--ink)] rounded-[3px] px-1.5 py-0.5 bg-white">esc</kbd>
+          <kbd className="mono-label border border-[var(--ink)] rounded-[3px] px-1.5 py-0.5 bg-[var(--surface)]">esc</kbd>
         </div>
         <Command.List className="max-h-[50vh] overflow-y-auto p-2">
           <Command.Empty className="py-8 text-center font-hand text-[1.2rem] text-[var(--ink-3)]">
@@ -115,7 +115,7 @@ const CommandPalette = () => {
             </Command.Group>
           ))}
         </Command.List>
-        <div className="flex justify-between px-4 py-2 border-t border-dashed border-[rgba(0,0,0,0.2)] font-mono text-[0.6rem] text-[var(--ink-3)]">
+        <div className="flex justify-between px-4 py-2 border-t border-dashed border-[var(--line)] font-mono text-[0.6rem] text-[var(--ink-3)]">
           <span>↑↓ navigate · ↵ select</span>
           <span>ctrl/⌘ + K</span>
         </div>

@@ -10,13 +10,9 @@ import EducationSection from "@/components/EducationSection";
 import ContactSection from "@/components/ContactSection";
 import WinsSection from "@/components/WinsSection";
 import QuotesSection from "@/components/QuotesSection";
-import GuestbookSection from "@/components/GuestbookSection";
 import { wins } from "@/content/wins";
 import { quotes } from "@/content/quotes";
-import { supabaseEnabled } from "@/lib/supabase";
 import Footer from "@/components/Footer";
-import TetrisGame from "@/components/TetrisGame";
-import LampMode from "@/components/LampMode";
 import CommandPalette from "@/components/CommandPalette";
 import { ScrollProgress, InteractionFX, Reveal, BackToTop } from "@/components/Effects";
 
@@ -66,17 +62,14 @@ const Index = () => {
         <Divider />
         <Reveal><EducationSection /></Reveal>
         <Divider />
-        {/* These appear automatically once they have content / Supabase keys */}
+        {/* These appear automatically once they have content */}
         {wins.length > 0 && (<><Reveal><WinsSection /></Reveal><Divider /></>)}
         {quotes.length > 0 && (<><Reveal><QuotesSection /></Reveal><Divider /></>)}
-        {supabaseEnabled && (<><Reveal><GuestbookSection /></Reveal><Divider /></>)}
         <Reveal><ContactSection /></Reveal>
         <Footer />
       </div>
       {loaded && <ScrollProgress />}
       {loaded && <BackToTop />}
-      <TetrisGame />
-      <LampMode />
       <CommandPalette />
     </>
   );

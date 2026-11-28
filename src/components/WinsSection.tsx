@@ -26,10 +26,10 @@ const WinsSection = () => {
             >
               <span className={`tape ${["", "pink", "blue", "mint"][i % 4]} -top-3 left-1/2 -translate-x-1/2`} />
               <div className="flex items-start justify-between gap-3 mb-2">
-                <span className="w-9 h-9 grid place-items-center rounded-full bg-white border-[1.5px] border-[var(--ink)] shrink-0">
+                <span className="w-9 h-9 grid place-items-center rounded-full bg-[var(--surface)] border-[1.5px] border-[var(--ink)] shrink-0">
                   <i className={`${w.icon ?? "fa-solid fa-trophy"} text-[0.85rem]`} />
                 </span>
-                {w.year && <span className="mono-label bg-[var(--ink)] text-white px-1.5 py-0.5 rounded-[2px]">{w.year}</span>}
+                {w.year && <span className="mono-label bg-[var(--ink)] text-[var(--on-ink)] px-1.5 py-0.5 rounded-[2px]">{w.year}</span>}
               </div>
               <h3 className="font-pixel uppercase text-[1.7rem] leading-[0.95] mb-1">{w.title}</h3>
               {w.org && <div className="mono-label text-[var(--ink-2)] mb-2">{w.org}</div>}

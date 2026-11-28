@@ -2,7 +2,7 @@
  * Tiny window-event bus so far-apart widgets (terminal, command palette,
  * navbar) can trigger the shared fun stuff without prop-drilling.
  */
-export type FxEvent = "wf:tetris" | "wf:lamp" | "wf:palette";
+export type FxEvent = "wf:palette";
 
 export const emit = (name: FxEvent) => window.dispatchEvent(new CustomEvent(name));
 

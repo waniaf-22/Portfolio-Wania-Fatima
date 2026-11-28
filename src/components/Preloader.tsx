@@ -62,7 +62,7 @@ const Preloader = ({ onComplete }: PreloaderProps) => {
             style={{
               background: i < filled
                 ? ["var(--yellow)", "var(--pink)", "var(--blue)", "var(--green)"][Math.floor(i / 5)]
-                : "rgba(0,0,0,0.06)",
+                : "var(--line-faint)",
             }}
           />
         ))}

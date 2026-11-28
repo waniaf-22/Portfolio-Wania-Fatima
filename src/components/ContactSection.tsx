@@ -80,7 +80,7 @@ const ContactSection = () => {
   };
 
   const inputClass =
-    "w-full bg-transparent border-0 border-b-[1.5px] border-dashed border-[var(--ink)] px-1 py-2 text-[1rem] text-[var(--ink)] placeholder:text-[rgba(0,0,0,0.35)] outline-none focus:border-solid focus:border-[var(--blue)]";
+    "w-full bg-transparent border-0 border-b-[1.5px] border-dashed border-[var(--ink)] px-1 py-2 text-[1rem] text-[var(--ink)] placeholder:text-[var(--placeholder)] outline-none focus:border-solid focus:border-[var(--blue)]";
 
   return (
     <section id="contact" className="section-padding relative">

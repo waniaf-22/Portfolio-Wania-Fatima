@@ -44,7 +44,7 @@ const ToolsSection = () => (
             {g.tools.map((t) => (
               <span
                 key={t}
-                className="px-2.5 py-1 text-[0.8rem] font-medium bg-white border border-[rgba(0,0,0,0.18)] rounded-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)] hover:shadow-[2px_2px_0_var(--ink)] cursor-default"
+                className="px-2.5 py-1 text-[0.8rem] font-medium bg-[var(--surface)] border border-[var(--line)] rounded-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--ink)] hover:shadow-[2px_2px_0_var(--ink)] cursor-default"
               >
                 {t}
               </span>

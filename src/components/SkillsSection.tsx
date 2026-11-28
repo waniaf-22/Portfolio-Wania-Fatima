@@ -61,7 +61,7 @@ const SkillsSection = () => {
                 <div className="flex items-center gap-3 mb-4">
                   <span className="w-3 h-3 rounded-full border-[1.5px] border-[var(--ink)]" style={{ background: g.color }} />
                   <span className="font-hand text-[1.35rem] text-[var(--ink)]">{g.label}</span>
-                  <span className="flex-1 border-b border-dashed border-[rgba(0,0,0,0.2)]" />
+                  <span className="flex-1 border-b border-dashed border-[var(--line)]" />
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {g.skills.map((s) => (

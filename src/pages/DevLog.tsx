@@ -10,7 +10,7 @@ const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
 const inline = (text: string): ReactNode[] =>
   text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
     if (part.startsWith("`") && part.endsWith("`"))
-      return <code key={i} className="font-mono text-[0.85em] bg-[rgba(0,0,0,0.06)] px-1 rounded">{part.slice(1, -1)}</code>;
+      return <code key={i} className="font-mono text-[0.85em] bg-[var(--line-faint)] px-1 rounded">{part.slice(1, -1)}</code>;
     if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) return <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" className="squiggle text-[var(--ink)] no-underline">{link[1]}</a>;

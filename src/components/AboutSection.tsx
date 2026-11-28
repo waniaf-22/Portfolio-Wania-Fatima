@@ -84,7 +84,7 @@ const AboutSection = () => (
               <span className={`tape ${j.tape} -top-3 left-1/2 -translate-x-1/2`} />
               <div className="flex items-center justify-between mb-2">
                 <span className="mono-label">{j.tag}</span>
-                {j.now && <span className="mono-label bg-[var(--ink)] text-white px-1.5 py-0.5 rounded-[2px]">now</span>}
+                {j.now && <span className="mono-label bg-[var(--ink)] text-[var(--on-ink)] px-1.5 py-0.5 rounded-[2px]">now</span>}
               </div>
               <h3 className="font-pixel text-[1.9rem] leading-none mb-2 uppercase">{j.title}</h3>
               <p className="text-[0.85rem] leading-relaxed text-[var(--ink)]">{j.desc}</p>
